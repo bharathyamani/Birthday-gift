@@ -1503,6 +1503,7 @@
         <button class="btn-primary" id="btn-submit-guess">Unlock</button>
       </div>
       <div class="nudge-box" id="guess-nudge"></div>
+      <button class="btn-ghost" id="btn-reveal-gift" type="button" style="width:100%; margin-top:10px;">✦ Reveal Gift</button>
     </div>
   </section>
 
@@ -2822,19 +2823,7 @@
     });
 
     if (matched) {
-      SFX.giftReveal();
-      Embers.burst(window.innerWidth / 2, window.innerHeight * 0.34, 65);
-      const boxEl = document.getElementById('gift-box-3d');
-      boxEl.classList.add('opening');
-
-      STATE.solvedGifts[idx] = true;
-      STATE.unlockedClues[idx] = 3;
-      saveState();
-      renderHeader();
-
-      setTimeout(() => {
-        renderGift();
-      }, 680);
+      triggerGiftReveal(idx);
     } else {
       SFX.wrong();
       const openClues = STATE.unlockedClues[idx] || 1;
@@ -2845,7 +2834,31 @@
     }
   }
 
+  let giftRevealing = false;
+  function triggerGiftReveal(idx) {
+    if (giftRevealing || STATE.solvedGifts[idx]) return;
+    giftRevealing = true;
+    ensureAudio();
+    SFX.giftReveal();
+    Embers.burst(window.innerWidth / 2, window.innerHeight * 0.34, 65);
+    const boxEl = document.getElementById('gift-box-3d');
+    if (boxEl) boxEl.classList.add('opening');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    STATE.solvedGifts[idx] = true;
+    STATE.unlockedClues[idx] = 3;
+    saveState();
+    renderHeader();
+
+    setTimeout(() => {
+      giftRevealing = false;
+      renderGift();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 680);
+  }
+
   document.getElementById('btn-submit-guess').onclick = submitGuess;
+  document.getElementById('btn-reveal-gift').onclick = () => triggerGiftReveal(STATE.giftIndex);
   document.getElementById('guess-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') submitGuess();
   });
