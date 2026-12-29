@@ -1,0 +1,3357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#100C0A" />
+<title>A Birthday Keepsake — Your Gifts</title>
+<style>
+  :root {
+    --bg-deep: #0E0B09;
+    --bg-warm: #1A1410;
+    --parch-top: #F7EBDA;
+    --parch-mid: #ECD9BC;
+    --parch-bot: #DFC39B;
+    --ink: #1A0D07;
+    --ink-soft: #593C2C;
+    --ink-muted: #7C5C47;
+    --ember-1: #8D3E1C;
+    --ember-2: #58200B;
+    --brass-bright: #E5C78E;
+    --brass: #C29553;
+    --brass-dark: #855C26;
+    --burn-edge: rgba(88, 34, 11, 0.34);
+    --card-radius: 20px;
+    --serif: 'Georgia', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: radial-gradient(circle at 50% 0%, #241913 0%, var(--bg-warm) 42%, var(--bg-deep) 100%);
+    color: var(--parch-top);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  /* Subtle warm vignette & grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse at 50% 18%, rgba(194, 149, 83, 0.08) 0%, transparent 58%),
+      radial-gradient(ellipse at 50% 100%, rgba(141, 62, 28, 0.14) 0%, transparent 60%);
+  }
+
+  #ember-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 470px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: calc(env(safe-area-inset-top, 10px) + 10px) 16px calc(env(safe-area-inset-bottom, 20px) + 28px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- HEADER ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin: -10px -16px 14px;
+    padding: calc(env(safe-area-inset-top, 10px) + 10px) 16px 12px;
+    background: linear-gradient(180deg, rgba(14, 11, 9, 0.96) 0%, rgba(18, 13, 10, 0.90) 80%, rgba(18, 13, 10, 0) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    color: var(--brass-bright);
+    cursor: pointer;
+    user-select: none;
+    padding: 6px 4px;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .code-slots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .code-slot {
+    width: 24px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid rgba(194, 149, 83, 0.32);
+    background: rgba(25, 18, 14, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(229, 199, 142, 0.35);
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .code-slot.filled {
+    background: linear-gradient(145deg, #9A4822, #5F240D);
+    border-color: var(--brass-bright);
+    color: #FFF7EA;
+    box-shadow: 0 0 12px rgba(229, 199, 142, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(194, 149, 83, 0.35);
+    background: rgba(26, 19, 14, 0.85);
+    color: var(--brass-bright);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* Progress Ribbon */
+  .progress-ribbon {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .step-pill {
+    border: 1px solid rgba(194, 149, 83, 0.22);
+    background: rgba(25, 19, 15, 0.72);
+    border-radius: 11px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    color: rgba(229, 199, 142, 0.55);
+  }
+
+  .step-pill .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid rgba(194, 149, 83, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    background: rgba(16, 12, 9, 0.7);
+  }
+
+  .step-pill span {
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .step-pill.active {
+    border-color: var(--brass-bright);
+    background: linear-gradient(180deg, rgba(141, 62, 28, 0.36), rgba(40, 22, 14, 0.85));
+    color: var(--brass-bright);
+    box-shadow: 0 0 14px rgba(194, 149, 83, 0.2);
+  }
+  .step-pill.active .dot {
+    background: var(--brass-bright);
+    color: var(--ink);
+    border-color: var(--brass-bright);
+  }
+
+  .step-pill.done {
+    border-color: rgba(194, 149, 83, 0.52);
+    color: #EBD2A8;
+  }
+  .step-pill.done .dot {
+    background: linear-gradient(145deg, #A34D25, #69280F);
+    color: #FFF7EA;
+    border-color: var(--brass-bright);
+  }
+
+  /* ---------- SCREENS ---------- */
+  .screen { display: none; animation: fadeRise 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .screen.active { display: block; }
+
+  @keyframes fadeRise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .kicker-wrap {
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .kicker {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(229, 199, 142, 0.35);
+    background: rgba(33, 22, 15, 0.78);
+    color: var(--brass-bright);
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .hero-title {
+    margin: 6px 0 6px;
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 27px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #FBF1E1;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+  }
+
+  .hero-sub {
+    margin: 0 auto 14px;
+    max-width: 340px;
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #D7C0A0;
+  }
+
+  /* ---------- INTERACTIVE 3D STAGE ---------- */
+  .stage-shell {
+    position: relative;
+    height: 252px;
+    margin: 6px 0 16px;
+    border-radius: 22px;
+    border: 1px solid rgba(194, 149, 83, 0.28);
+    background:
+      radial-gradient(circle at 50% 54%, rgba(180, 114, 52, 0.22) 0%, rgba(30, 20, 14, 0.85) 58%, rgba(12, 9, 7, 0.96) 100%);
+    box-shadow:
+      inset 0 0 36px rgba(0, 0, 0, 0.72),
+      0 14px 34px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 900px;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  .stage-shell:active { cursor: grabbing; }
+
+  .stage-floor-ring {
+    position: absolute;
+    bottom: 24px;
+    width: 176px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(229, 199, 142, 0.28);
+    background: radial-gradient(ellipse at center, rgba(194, 149, 83, 0.24) 0%, transparent 72%);
+    box-shadow: 0 0 26px rgba(194, 149, 83, 0.16);
+    pointer-events: none;
+  }
+
+  .stage-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(229, 199, 142, 0.72);
+    background: rgba(16, 11, 8, 0.72);
+    border: 1px solid rgba(194, 149, 83, 0.24);
+    padding: 4px 11px;
+    border-radius: 999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .stage-3d-pivot {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  /* 1. Opening 3D Keepsake Folio */
+  .folio-3d {
+    position: relative;
+    width: 128px;
+    height: 162px;
+    transform-style: preserve-3d;
+  }
+
+  .folio-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px 12px 12px 6px;
+    backface-visibility: hidden;
+  }
+
+  .folio-front {
+    transform: translateZ(14px);
+    background: linear-gradient(150deg, #F5E6CC 0%, #DFC092 55%, #B98A54 100%);
+    border: 2px solid #8E5B2A;
+    box-shadow:
+      inset 0 0 22px rgba(79, 30, 10, 0.44),
+      0 10px 24px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .folio-front::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(112, 62, 22, 0.55);
+    border-radius: 4px 8px 8px 4px;
+    pointer-events: none;
+  }
+
+  .folio-wax {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #C24B2B 0%, #862511 60%, #4E1106 100%);
+    border: 2px solid rgba(235, 198, 134, 0.65);
+    box-shadow:
+      inset 0 2px 5px rgba(255, 220, 190, 0.38),
+      0 5px 12px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 700;
+    color: #FBE6C2;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .folio-label {
+    font-family: var(--serif);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #3E1E0D;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .folio-back {
+    transform: rotateY(180deg) translateZ(14px);
+    background: linear-gradient(150deg, #3A2418, #1F130D);
+    border: 2px solid #966B36;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brass-bright);
+    font-family: var(--serif);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .folio-spine {
+    position: absolute;
+    left: -14px;
+    top: 0;
+    width: 28px;
+    height: 162px;
+    transform: rotateY(-90deg);
+    background: linear-gradient(90deg, #2B170E, #633519 45%, #3B1E10 100%);
+    border: 1px solid #9B6F36;
+    border-radius: 3px;
+  }
+
+  .folio-pages {
+    position: absolute;
+    right: -13px;
+    top: 5px;
+    width: 26px;
+    height: 152px;
+    transform: rotateY(90deg);
+    background: repeating-linear-gradient(90deg, #EFE0C6 0px, #EFE0C6 2px, #C7A87D 3px, #EFE0C6 4px);
+    border: 1px solid #8A6032;
+  }
+
+  .folio-top {
+    position: absolute;
+    top: -13px;
+    left: 2px;
+    width: 122px;
+    height: 26px;
+    transform: rotateX(90deg);
+    background: repeating-linear-gradient(0deg, #EFE0C6 0px, #EFE0C6 2px, #C7A87D 3px, #EFE0C6 4px);
+  }
+
+  .folio-bottom {
+    position: absolute;
+    bottom: -13px;
+    left: 2px;
+    width: 122px;
+    height: 26px;
+    transform: rotateX(-90deg);
+    background: repeating-linear-gradient(0deg, #EFE0C6 0px, #EFE0C6 2px, #C7A87D 3px, #EFE0C6 4px);
+  }
+
+  /* 2. Gift 3D Matte Espresso & Brass Keepsake Box */
+  .box-3d {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    transform-style: preserve-3d;
+  }
+
+  .box-face {
+    position: absolute;
+    width: 112px;
+    height: 112px;
+    background: linear-gradient(145deg, #2C1C14 0%, #170F0B 100%);
+    border: 1.5px solid rgba(202, 155, 89, 0.72);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.75);
+    backface-visibility: visible;
+  }
+
+  /* Metallic cross ribbons */
+  .box-face::before, .box-face::after {
+    content: "";
+    position: absolute;
+    background: linear-gradient(135deg, #EAC98E 0%, #B77E39 48%, #7B4A1B 100%);
+    box-shadow: 0 0 8px rgba(229, 199, 142, 0.25);
+  }
+  .box-face::before {
+    width: 18px;
+    height: 100%;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+  }
+  .box-face.has-h::after {
+    height: 18px;
+    width: 100%;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  .box-front  { transform: translateZ(56px); }
+  .box-back   { transform: rotateY(180deg) translateZ(56px); }
+  .box-right  { transform: rotateY(90deg) translateZ(56px); }
+  .box-left   { transform: rotateY(-90deg) translateZ(56px); }
+  .box-bottom { transform: rotateX(-90deg) translateZ(56px); background: #100A07; }
+
+  .box-lid-pivot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 112px;
+    height: 112px;
+    transform-style: preserve-3d;
+    transform: rotateX(90deg) translateZ(56px);
+    transform-origin: center top;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .box-3d.opening .box-lid-pivot {
+    transform: rotateX(195deg) translateZ(56px) translateY(-14px);
+  }
+
+  .box-lid-top {
+    position: absolute;
+    inset: -3px;
+    background: linear-gradient(145deg, #3A251A 0%, #1D120C 100%);
+    border: 2px solid var(--brass-bright);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+    transform-style: preserve-3d;
+  }
+  .box-lid-top::before, .box-lid-top::after {
+    content: "";
+    position: absolute;
+    background: linear-gradient(135deg, #F0D29A, #BA813B, #7B4A1B);
+  }
+  .box-lid-top::before { width: 18px; height: 100%; left: 50%; transform: translateX(-50%); }
+  .box-lid-top::after  { height: 18px; width: 100%; top: 50%; transform: translateY(-50%); }
+
+  .box-bow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    transform: translate(-50%, -50%) translateZ(14px);
+    transform-style: preserve-3d;
+  }
+  .bow-loop {
+    position: absolute;
+    width: 28px;
+    height: 18px;
+    border-radius: 50% 50% 40% 40%;
+    border: 4px solid #E8C688;
+    background: rgba(183, 126, 57, 0.38);
+    top: 8px;
+  }
+  .bow-loop.l1 { left: -12px; transform: rotateZ(-22deg) rotateX(55deg); }
+  .bow-loop.l2 { right: -12px; transform: rotateZ(22deg) rotateX(55deg); }
+  .bow-knot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) translateZ(4px);
+    background: radial-gradient(circle at 30% 30%, #FFF1D0, #B87B35);
+    box-shadow: 0 0 12px rgba(240, 210, 154, 0.7);
+  }
+
+  .box-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) translateZ(2px);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #B84526, #6E1E0C);
+    border: 1.5px solid var(--brass-bright);
+    color: #FFF4E0;
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Orbiting Clue Charms */
+  .orbit-track {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 196px;
+    height: 196px;
+    margin-left: -98px;
+    margin-top: -98px;
+    transform-style: preserve-3d;
+    transform: rotateX(70deg);
+    pointer-events: none;
+  }
+
+  .orbit-spinner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: orbitSpin 9s linear infinite;
+  }
+
+  @keyframes orbitSpin {
+    from { transform: rotateZ(0deg); }
+    to { transform: rotateZ(360deg); }
+  }
+
+  .clue-charm {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #F4D89E 0%, #B57A34 62%, #6E3F14 100%);
+    border: 1.5px solid #FFF2D6;
+    color: #261207;
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 16px rgba(235, 198, 134, 0.65);
+    transform: rotateX(-70deg);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  .clue-charm.c2 { top: -17px; left: 50%; margin-left: -17px; }
+  .clue-charm.c3 { bottom: -17px; left: 50%; margin-left: -17px; }
+  .clue-charm.popped { opacity: 0; transform: rotateX(-70deg) scale(2.1); }
+
+  /* 3. Vault 3D Six-Ring Astrolabe & Heart-Locket */
+  .astrolabe-3d {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    transform-style: preserve-3d;
+  }
+
+  .astro-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    border: 2px solid rgba(194, 149, 83, 0.34);
+    transform-style: preserve-3d;
+    transition: border-color 0.5s ease, box-shadow 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .astro-ring::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    background: var(--brass-bright);
+    box-shadow: 0 0 8px var(--brass-bright);
+  }
+
+  .astro-ring.lit {
+    border-color: #F4D89E;
+    box-shadow: 0 0 16px rgba(244, 216, 158, 0.55), inset 0 0 10px rgba(244, 216, 158, 0.25);
+  }
+
+  .locket-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    margin-left: -28px;
+    margin-top: -28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #F7DDA7 0%, #B87B35 55%, #5C280E 100%);
+    border: 2px solid #FFF2D8;
+    box-shadow: 0 0 28px rgba(229, 199, 142, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #3C1608;
+    animation: corePulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(229, 199, 142, 0.48); }
+    50% { transform: scale(1.07); box-shadow: 0 0 36px rgba(244, 216, 158, 0.8); }
+  }
+
+  /* ---------- PARCHMENT CARDS (COFFEE-SOAKED + SINGED EDGES) ---------- */
+  .parchment-card {
+    position: relative;
+    border-radius: var(--card-radius);
+    background: linear-gradient(155deg, var(--parch-top) 0%, var(--parch-mid) 56%, var(--parch-bot) 100%);
+    color: var(--ink);
+    padding: 18px 18px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(114, 58, 22, 0.45);
+    box-shadow:
+      inset 0 0 28px var(--burn-edge),
+      inset 0 0 6px rgba(42, 16, 6, 0.32),
+      0 12px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+  }
+
+  .parchment-card::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: calc(var(--card-radius) - 5px);
+    border: 1px solid rgba(133, 92, 38, 0.24);
+    pointer-events: none;
+  }
+
+  .clue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .clue-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  .clue-text {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* Locked Clue Card */
+  .clue-locked-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .clue-locked-title {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: #5C2711;
+    line-height: 1.35;
+  }
+
+  .wax-seal-mini {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #B74623 0%, #7C240E 65%, #4A1105 100%);
+    border: 1.5px solid #DFB97D;
+    color: #FFF4E2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgba(72, 20, 6, 0.36);
+    transition: transform 0.2s ease;
+  }
+  .clue-locked-btn:active .wax-seal-mini { transform: scale(0.92); }
+
+  /* Guess Input Area */
+  .guess-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .guess-input {
+    flex: 1;
+    min-width: 0;
+    border-radius: 13px;
+    border: 1.5px solid rgba(114, 58, 22, 0.38);
+    background: rgba(255, 250, 242, 0.88);
+    padding: 13px 14px;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    font-family: var(--sans);
+  }
+  .guess-input::placeholder { color: #917560; }
+  .guess-input:focus {
+    border-color: var(--ember-1);
+    box-shadow: 0 0 0 3px rgba(141, 62, 28, 0.16);
+  }
+
+  .btn-primary {
+    border: 1px solid rgba(229, 199, 142, 0.45);
+    border-radius: 13px;
+    background: linear-gradient(145deg, var(--ember-1) 0%, var(--ember-2) 100%);
+    color: #FFF7EC;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 13px 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(88, 32, 11, 0.42);
+    transition: transform 0.15s ease, filter 0.2s ease;
+  }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary.full { width: 100%; padding: 15px 20px; font-size: 14px; }
+
+  .btn-ghost {
+    border: 1px solid rgba(133, 92, 38, 0.45);
+    border-radius: 12px;
+    background: rgba(255, 249, 240, 0.55);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 11px 14px;
+    cursor: pointer;
+  }
+  .btn-ghost.dark {
+    background: rgba(34, 24, 18, 0.72);
+    color: var(--brass-bright);
+    border-color: rgba(194, 149, 83, 0.35);
+  }
+
+  .nudge-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(138, 56, 22, 0.11);
+    border: 1px solid rgba(138, 56, 22, 0.32);
+    color: #5D210B;
+    font-size: 13px;
+    line-height: 1.45;
+    display: none;
+  }
+  .nudge-box.show { display: block; animation: shake 0.35s ease; }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  /* ---------- REVEALED GIFT PORTRAIT CARD ---------- */
+  .reveal-wrap {
+    perspective: 900px;
+    margin: 6px 0 14px;
+  }
+
+  .reveal-frame {
+    position: relative;
+    border-radius: 22px;
+    padding: 14px;
+    background: linear-gradient(155deg, #F8EDDC 0%, #EAD4B3 60%, #D9B789 100%);
+    border: 2px solid var(--brass);
+    box-shadow:
+      inset 0 0 26px rgba(96, 40, 14, 0.32),
+      0 18px 44px rgba(0, 0, 0, 0.65);
+    color: var(--ink);
+    transform-style: preserve-3d;
+    transition: transform 0.2s ease-out;
+  }
+
+  .reveal-art-mat {
+    border-radius: 15px;
+    overflow: hidden;
+    background: #FBF6EE;
+    border: 1px solid rgba(133, 92, 38, 0.35);
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    position: relative;
+  }
+
+  .reveal-art-mat img, .reveal-art-mat svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .digit-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, var(--ember-1), var(--ember-2));
+    color: #FFF7EB;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .reveal-gift-name {
+    margin: 4px 0 6px;
+    font-family: var(--serif);
+    font-size: 24px;
+    color: var(--ink);
+  }
+
+  .reveal-note {
+    margin: 0 0 14px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- VAULT KEYPAD & TWO-THUMB RITUAL ---------- */
+  .vault-code-display {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .vault-digit-box {
+    width: 44px;
+    height: 54px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(114, 58, 22, 0.38);
+    background: rgba(255, 250, 242, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: all 0.25s ease;
+  }
+  .vault-digit-box.active {
+    border-color: var(--ember-1);
+    box-shadow: 0 0 0 3px rgba(141, 62, 28, 0.2);
+  }
+  .vault-digit-box.filled {
+    background: linear-gradient(145deg, #98441F, #5D220B);
+    color: #FFF7EB;
+    border-color: var(--brass-bright);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .key-btn {
+    border-radius: 13px;
+    border: 1px solid rgba(114, 58, 22, 0.32);
+    background: rgba(255, 249, 239, 0.85);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 13px 0;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(64, 28, 10, 0.12);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .key-btn:active { transform: scale(0.95); background: #E9D0AC; }
+  .key-btn.action { font-family: var(--sans); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Two-Thumb Ritual */
+  .ritual-pads {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0 12px;
+  }
+
+  .thumb-pad {
+    position: relative;
+    border-radius: 20px;
+    border: 1.5px solid rgba(133, 92, 38, 0.48);
+    background: radial-gradient(circle at 50% 42%, rgba(255, 250, 242, 0.92), rgba(226, 198, 158, 0.78));
+    padding: 18px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+
+  .thumb-pad.holding, .thumb-pad.locked {
+    transform: scale(0.97);
+    border-color: var(--ember-1);
+    background: radial-gradient(circle at 50% 42%, #FFF7E6, #E7B984);
+    box-shadow: 0 0 26px rgba(173, 86, 36, 0.48), inset 0 0 18px rgba(141, 62, 28, 0.24);
+  }
+
+  .thumb-ring-wrap {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thumb-ring-wrap svg {
+    position: absolute;
+    inset: 0;
+    width: 86px;
+    height: 86px;
+    transform: rotate(-90deg);
+  }
+
+  .thumb-icon {
+    width: 44px;
+    height: 44px;
+    color: #6B2E14;
+    transition: transform 0.25s ease, color 0.25s ease;
+  }
+  .thumb-pad.holding .thumb-icon, .thumb-pad.locked .thumb-icon {
+    color: #9A3712;
+    transform: scale(1.1);
+  }
+
+  .thumb-name {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .thumb-status {
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .ritual-bar-bg {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(88, 34, 11, 0.16);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .ritual-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #C29553, #8D3E1C);
+    transition: width 0.08s linear;
+  }
+
+  /* Pure Museum QR Reveal */
+  .qr-museum-mat {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 20px;
+    margin: 10px auto 14px;
+    max-width: 286px;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.34),
+      0 0 0 2px rgba(194, 149, 83, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qr-museum-mat canvas, .qr-museum-mat svg {
+    width: 232px;
+    height: 232px;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .qr-caption {
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 8px 0 14px;
+    letter-spacing: 0.2px;
+  }
+
+  /* ---------- MODALS (3D QUIZ FLIP, BIRTHDAY LETTER, CURATOR SETUP) ---------- */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(9, 6, 5, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    padding: 16px;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; animation: fadeIn 0.25s ease; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 3D Flipping Quiz Card */
+  .quiz-scene {
+    width: 100%;
+    max-width: 410px;
+    perspective: 1100px;
+  }
+
+  .quiz-card-3d {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .quiz-card-3d.flipped { transform: rotateY(180deg); }
+  .quiz-card-3d.wobble { animation: shake 0.38s ease; }
+
+  .quiz-face {
+    width: 100%;
+    border-radius: 22px;
+    background: linear-gradient(155deg, var(--parch-top) 0%, var(--parch-mid) 56%, var(--parch-bot) 100%);
+    color: var(--ink);
+    padding: 22px 20px;
+    border: 1.5px solid var(--brass);
+    box-shadow:
+      inset 0 0 30px var(--burn-edge),
+      0 22px 54px rgba(0, 0, 0, 0.72);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .quiz-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .quiz-q-text {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.38;
+    color: var(--ink);
+    margin: 8px 0 16px;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .quiz-opt-btn {
+    width: 100%;
+    text-align: left;
+    border-radius: 13px;
+    border: 1.5px solid rgba(114, 58, 22, 0.32);
+    background: rgba(255, 250, 242, 0.88);
+    color: var(--ink);
+    padding: 13px 14px;
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .quiz-opt-btn:active { transform: scale(0.98); }
+  .quiz-opt-btn.wrong {
+    background: rgba(162, 42, 24, 0.14);
+    border-color: #9A2B19;
+    color: #7D1B0B;
+  }
+  .quiz-opt-btn.correct {
+    background: linear-gradient(145deg, #8D3E1C, #59210B);
+    border-color: var(--brass-bright);
+    color: #FFF7EA;
+  }
+  .opt-letter {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(133, 92, 38, 0.18);
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .quiz-opt-btn.correct .opt-letter {
+    background: rgba(255, 245, 225, 0.22);
+    color: #FFF7EA;
+  }
+
+  .stamp-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 2px solid #8D3E1C;
+    color: #7C2B0E;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Letter Modal */
+  .letter-sheet {
+    width: 100%;
+    max-width: 420px;
+    max-height: 86vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    background: linear-gradient(155deg, #F8EDDA 0%, #ECD7B8 60%, #DEC094 100%);
+    color: var(--ink);
+    padding: 26px 22px;
+    border: 1.5px solid var(--brass);
+    box-shadow: inset 0 0 36px rgba(96, 38, 12, 0.34), 0 24px 60px rgba(0, 0, 0, 0.8);
+  }
+  .letter-body {
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.72;
+    white-space: pre-wrap;
+    color: var(--ink);
+    margin: 12px 0 20px;
+  }
+
+  /* Curator Setup Modal */
+  .setup-sheet {
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 22px;
+    background: #FAF3E8;
+    color: var(--ink);
+    padding: 18px;
+    border: 1.5px solid var(--brass);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82);
+  }
+
+  .setup-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 12px 0 14px;
+  }
+  .setup-tab-btn {
+    border: 1px solid rgba(133, 92, 38, 0.35);
+    background: #EFE2CE;
+    color: var(--ink-soft);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+  }
+  .setup-tab-btn.active {
+    background: linear-gradient(145deg, var(--ember-1), var(--ember-2));
+    color: #FFF7EB;
+    border-color: var(--ember-2);
+  }
+
+  .field-group { margin-bottom: 12px; }
+  .field-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .field-input, .field-textarea, .field-select {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba(114, 58, 22, 0.32);
+    background: #FFFFFF;
+    color: var(--ink);
+    padding: 9px 11px;
+    font-size: 13px;
+    font-family: var(--sans);
+  }
+  .field-textarea { min-height: 76px; resize: vertical; }
+
+  .setup-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(133, 92, 38, 0.25);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .footer-curator {
+    margin-top: auto;
+    padding-top: 14px;
+    text-align: center;
+  }
+  .curator-link {
+    background: none;
+    border: none;
+    color: rgba(229, 199, 142, 0.62);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #23160F;
+    color: #FCEFD9;
+    border: 1px solid var(--brass);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.28s ease;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<canvas id="ember-canvas"></canvas>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand-title" id="brand-trigger" title="Triple-tap for Curator Setup">BIRTHDAY KEEPSAKE</div>
+      <div class="header-right">
+        <div class="code-slots" id="header-code-slots"></div>
+        <button class="icon-btn" id="sound-toggle" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </div>
+    <nav class="progress-ribbon" id="progress-ribbon"></nav>
+  </header>
+
+  <!-- SCREEN 1: OPENING INVITATION -->
+  <section class="screen active" id="screen-intro">
+    <div class="kicker-wrap"><span class="kicker" id="intro-kicker">A PRIVATE KEEPSAKE FOR BUNNY</span></div>
+    <h1 class="hero-title" id="intro-title">Five Quiet Keepsakes</h1>
+    <p class="hero-sub" id="intro-sub">Unlock each gift with our memories to gather the six-digit seal—and discover what waits at the end.</p>
+
+    <div class="stage-shell" id="stage-intro">
+      <div class="stage-floor-ring"></div>
+      <div class="stage-3d-pivot" id="pivot-intro">
+        <div class="folio-3d">
+          <div class="folio-face folio-front">
+            <div class="folio-wax" id="folio-monogram">B &amp; B</div>
+            <div class="folio-label">BIRTHDAY<br/>KEEPSAKE</div>
+          </div>
+          <div class="folio-face folio-back">FOR YOU</div>
+          <div class="folio-spine"></div>
+          <div class="folio-pages"></div>
+          <div class="folio-top"></div>
+          <div class="folio-bottom"></div>
+        </div>
+      </div>
+      <div class="stage-hint">Drag to rotate in 3D</div>
+    </div>
+
+    <div class="parchment-card">
+      <p class="clue-text" style="text-align:center; margin-bottom:14px;" id="intro-card-copy">
+        Every gift ahead begins with one open whisper. Answer a memory between us to unseal the next two—and guess what's waiting for you today.
+      </p>
+      <button class="btn-primary full" id="btn-start">Open Gift 01</button>
+    </div>
+
+    <div class="footer-curator" id="footer-curator-wrap">
+      <button class="curator-link" id="btn-open-setup">⚙ Curator Setup</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: GIFT WALLS (01 - 05) -->
+  <section class="screen" id="screen-gift">
+    <div class="kicker-wrap"><span class="kicker" id="gift-kicker">GIFT 01 OF 05</span></div>
+    <h1 class="hero-title" id="gift-heading">A Whisper on Your Wrist</h1>
+    <p class="hero-sub" id="gift-subtitle">Guess the keepsake to stamp its digit into the vault.</p>
+
+    <!-- 3D Box Stage (shown while locked) -->
+    <div class="stage-shell" id="stage-gift">
+      <div class="stage-floor-ring"></div>
+      <div class="stage-3d-pivot" id="pivot-gift">
+        <div class="box-3d" id="gift-box-3d">
+          <div class="box-face box-front has-h"><div class="box-badge" id="box-num-badge">01</div></div>
+          <div class="box-face box-back has-h"></div>
+          <div class="box-face box-right has-h"></div>
+          <div class="box-face box-left has-h"></div>
+          <div class="box-face box-bottom"></div>
+          <div class="box-lid-pivot">
+            <div class="box-lid-top">
+              <div class="box-bow">
+                <div class="bow-loop l1"></div>
+                <div class="bow-loop l2"></div>
+                <div class="bow-knot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="orbit-track" id="orbit-track">
+          <div class="orbit-spinner">
+            <div class="clue-charm c2" id="charm-c2">C2</div>
+            <div class="clue-charm c3" id="charm-c3">C3</div>
+          </div>
+        </div>
+      </div>
+      <div class="stage-hint">Drag to inspect 3D</div>
+    </div>
+
+    <!-- Revealed Portrait Card (shown once gift is unlocked) -->
+    <div class="reveal-wrap hidden" id="gift-reveal-wrap">
+      <div class="reveal-frame" id="gift-reveal-frame">
+        <div class="reveal-art-mat" id="gift-reveal-art"></div>
+        <div class="digit-stamp" id="gift-digit-stamp">✦ VAULT DIGIT UNLOCKED: 1</div>
+        <h2 class="reveal-gift-name" id="gift-reveal-name">The Bracelet</h2>
+        <p class="reveal-note" id="gift-reveal-note"></p>
+        <button class="btn-primary full" id="btn-next-gift">Continue to Gift 02</button>
+      </div>
+    </div>
+
+    <!-- Clues Container -->
+    <div id="clues-container"></div>
+
+    <!-- Guess Card (hidden once gift is unlocked) -->
+    <div class="parchment-card" id="guess-card">
+      <div class="clue-label" style="margin-bottom:8px;">MAKE YOUR GUESS</div>
+      <div class="guess-row">
+        <input class="guess-input" id="guess-input" type="text" placeholder="Type your guess..." autocomplete="off" />
+        <button class="btn-primary" id="btn-submit-guess">Unlock</button>
+      </div>
+      <div class="nudge-box" id="guess-nudge"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: THE VAULT FINALE (NO CLUES -> CODE -> TWO-THUMB RITUAL -> PURE QR) -->
+  <section class="screen" id="screen-vault">
+    <div class="kicker-wrap"><span class="kicker" id="vault-kicker">THE FINAL SEAL</span></div>
+    <h1 class="hero-title" id="vault-title">The Six-Ring Locket</h1>
+    <p class="hero-sub" id="vault-sub">Align the six digits you gathered to open the final seal together.</p>
+
+    <!-- 3D Six-Ring Astrolabe -->
+    <div class="stage-shell" id="stage-vault">
+      <div class="stage-floor-ring"></div>
+      <div class="stage-3d-pivot" id="pivot-vault">
+        <div class="astrolabe-3d" id="astrolabe-3d">
+          <div class="locket-core" id="locket-core">♥</div>
+        </div>
+      </div>
+      <div class="stage-hint" id="vault-stage-hint">Enter the 6-digit seal</div>
+    </div>
+
+    <!-- Vault Phase 1: Master Code Entry -->
+    <div class="parchment-card" id="vault-phase-code">
+      <div class="vault-code-display" id="vault-code-display"></div>
+      <div class="keypad" id="vault-keypad"></div>
+      <div class="nudge-box" id="vault-code-nudge"></div>
+      <div style="margin-top:10px; text-align:center;" id="vault-autofill-wrap" class="hidden">
+        <button class="btn-ghost" id="btn-autofill-code">✦ Insert Your 6 Unlocked Digits</button>
+      </div>
+    </div>
+
+    <!-- Vault Phase 2: Two-Thumb Café Table Ritual -->
+    <div class="parchment-card hidden" id="vault-phase-ritual">
+      <div class="clue-label" style="text-align:center; margin-bottom:6px;">THE CAFÉ TABLE RITUAL</div>
+      <p class="clue-text" style="text-align:center; font-size:15px;">
+        Set the phone between you. Press and hold <strong>both thumbs together</strong> to unseal what's waiting.
+      </p>
+      <div class="ritual-pads">
+        <div class="thumb-pad" id="pad-left" data-side="left">
+          <div class="thumb-ring-wrap">
+            <svg viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="38" fill="none" stroke="rgba(133,92,38,0.22)" stroke-width="5" />
+              <circle id="ring-left" cx="43" cy="43" r="38" fill="none" stroke="#8D3E1C" stroke-width="5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" />
+            </svg>
+            <svg class="thumb-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <path d="M14 23c0-5.5 4.5-10 10-10s10 4.5 10 10c0 6-2 11-5 15"/>
+              <path d="M19 23c0-2.8 2.2-5 5-5s5 2.2 5 5c0 4.5-1.5 9-4 13"/>
+              <path d="M24 23v8c0 3-1 6-3 8"/>
+              <path d="M10 21c1-7 6.8-12 14-12 7.7 0 14 6.3 14 14 0 4.5-1 8.5-2.5 12"/>
+              <path d="M14 29c0 3.2-1 6-2.5 8"/>
+            </svg>
+          </div>
+          <div class="thumb-name" id="label-thumb-left">Bunny's Thumb</div>
+          <div class="thumb-status" id="status-left">Press &amp; hold</div>
+        </div>
+        <div class="thumb-pad" id="pad-right" data-side="right">
+          <div class="thumb-ring-wrap">
+            <svg viewBox="0 0 86 86">
+              <circle cx="43" cy="43" r="38" fill="none" stroke="rgba(133,92,38,0.22)" stroke-width="5" />
+              <circle id="ring-right" cx="43" cy="43" r="38" fill="none" stroke="#8D3E1C" stroke-width="5" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76" />
+            </svg>
+            <svg class="thumb-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <path d="M14 23c0-5.5 4.5-10 10-10s10 4.5 10 10c0 6-2 11-5 15"/>
+              <path d="M19 23c0-2.8 2.2-5 5-5s5 2.2 5 5c0 4.5-1.5 9-4 13"/>
+              <path d="M24 23v8c0 3-1 6-3 8"/>
+              <path d="M10 21c1-7 6.8-12 14-12 7.7 0 14 6.3 14 14 0 4.5-1 8.5-2.5 12"/>
+              <path d="M14 29c0 3.2-1 6-2.5 8"/>
+            </svg>
+          </div>
+          <div class="thumb-name" id="label-thumb-right">Bittu's Thumb</div>
+          <div class="thumb-status" id="status-right">Press &amp; hold</div>
+        </div>
+      </div>
+      <div class="ritual-bar-bg"><div class="ritual-bar-fill" id="ritual-bar-fill"></div></div>
+      <p style="margin:9px 0 0; text-align:center; font-size:11.5px; color:var(--ink-muted);">
+        Tip: Hold both together—or tap one thumb to lock it for 6s while holding the other.
+      </p>
+    </div>
+
+    <!-- Vault Phase 3: Pure Scannable QR Reveal -->
+    <div class="parchment-card hidden" id="vault-phase-qr">
+      <div class="qr-museum-mat" id="qr-container"></div>
+      <div class="qr-caption">Point your camera here. Scan it.</div>
+      <button class="btn-primary full" id="btn-open-letter">Open Birthday Note</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL 1: 3D FLIPPING MEMORY QUIZ -->
+<div class="modal-backdrop" id="modal-quiz">
+  <div class="quiz-scene">
+    <div class="quiz-card-3d" id="quiz-card-3d">
+      <div class="quiz-face quiz-front">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="clue-label" id="quiz-kicker">MEMORY QUESTION</span>
+          <button class="btn-ghost" id="btn-close-quiz" style="padding:5px 10px; font-size:11px;">Close</button>
+        </div>
+        <h3 class="quiz-q-text" id="quiz-question-text"></h3>
+        <div class="quiz-options" id="quiz-options"></div>
+        <div class="nudge-box" id="quiz-nudge"></div>
+      </div>
+      <div class="quiz-face quiz-back">
+        <div class="stamp-badge">✦ MEMORY UNLOCKED ✦</div>
+        <div class="clue-label" id="quiz-unlocked-label" style="margin-bottom:8px;">CLUE 02</div>
+        <p class="clue-text" id="quiz-unlocked-clue" style="font-size:18px; margin-bottom:20px;"></p>
+        <button class="btn-primary full" id="btn-quiz-continue">Keep This Clue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: BIRTHDAY NOTE -->
+<div class="modal-backdrop" id="modal-letter">
+  <div class="letter-sheet">
+    <div class="clue-label" style="text-align:center;" id="letter-modal-kicker">FOR BUNNY</div>
+    <h2 style="font-family:var(--serif); text-align:center; margin:6px 0 10px; font-size:24px;">Happy Birthday</h2>
+    <div class="letter-body" id="letter-modal-body"></div>
+    <button class="btn-primary full" id="btn-close-letter">Keep Forever</button>
+  </div>
+</div>
+
+<!-- MODAL 3: CURATOR SETUP -->
+<div class="modal-backdrop" id="modal-setup">
+  <div class="setup-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div class="clue-label">DIRECTOR MODE</div>
+        <h2 style="font-family:var(--serif); margin:2px 0 0; font-size:20px;">Curator Setup</h2>
+      </div>
+      <button class="btn-ghost" id="btn-close-setup">Done</button>
+    </div>
+
+    <div class="setup-tabs">
+      <button class="setup-tab-btn active" data-tab="basics">Basics</button>
+      <button class="setup-tab-btn" data-tab="gifts">Gifts &amp; Photos</button>
+      <button class="setup-tab-btn" data-tab="questions">10 Questions</button>
+    </div>
+
+    <!-- Tab 1: Basics -->
+    <div id="setup-tab-basics">
+      <div class="setup-card">
+        <div class="field-group">
+          <label class="field-label">Recipient Name</label>
+          <input class="field-input" id="cfg-her-name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Sender Name</label>
+          <input class="field-input" id="cfg-my-name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">6-Digit Master Code</label>
+          <input class="field-input" id="cfg-master-code" maxlength="6" inputmode="numeric" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Final Secret QR Destination URL</label>
+          <input class="field-input" id="cfg-qr-url" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Birthday Note (Inside Finale)</label>
+          <textarea class="field-textarea" id="cfg-letter-text"></textarea>
+        </div>
+        <div class="field-group" style="display:flex; align-items:center; gap:10px; margin-bottom:0;">
+          <input type="checkbox" id="cfg-cafe-lock" style="width:18px; height:18px;" />
+          <label for="cfg-cafe-lock" style="font-size:13px; font-weight:600; color:var(--ink);">
+            Café Mode Lock (hides Setup button on Opening screen; 5-tap header to reopen)
+          </label>
+        </div>
+      </div>
+
+      <div class="setup-card" style="background:#FFF8EE;">
+        <div class="clue-label" style="margin-bottom:6px;">SHARE WITH CUSTOM PHOTOS BAKED IN</div>
+        <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft); line-height:1.45;">
+          Export a single standalone <strong>index.html</strong> with all your uploaded photos, edited questions, and Café Mode Lock permanently embedded—ready to upload free to Netlify Drop or GitHub Pages.
+        </p>
+        <button class="btn-primary full" id="btn-export-html">⬇ Export Ready-to-Share index.html</button>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" style="flex:1;" id="btn-save-basics">Save Changes</button>
+        <button class="btn-ghost" id="btn-reset-progress">Reset Progress</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Gifts & Photos -->
+    <div id="setup-tab-gifts" class="hidden"></div>
+
+    <!-- Tab 3: Questions -->
+    <div id="setup-tab-questions" class="hidden"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- BAKED_CONFIG_START -->
+<script id="baked-config-data" type="application/json">null</script>
+<!-- BAKED_CONFIG_END -->
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     1. SAFE STORAGE (Works in file://, iframes, private mode)
+  ========================================================= */
+  const SafeStore = (() => {
+    const mem = {};
+    function ok() {
+      try { const k = '__bk_t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; }
+      catch (e) { return false; }
+    }
+    const useLS = ok();
+    return {
+      get(k) { try { return useLS ? localStorage.getItem(k) : (mem[k] || null); } catch (e) { return mem[k] || null; } },
+      set(k, v) { mem[k] = v; if (useLS) { try { localStorage.setItem(k, v); } catch (e) {} } },
+      remove(k) { delete mem[k]; if (useLS) { try { localStorage.removeItem(k); } catch (e) {} } }
+    };
+  })();
+
+  /* =========================================================
+     2. DEFAULT CONFIGURATION (All Finalized Content & Q1-Q10)
+  ========================================================= */
+  const DEFAULT_CONFIG = {
+    herName: "Bunny",
+    myName: "Bittu",
+    masterCode: "122899",
+    qrUrl: "https://instagram.com/our_little_thingz",
+    cafeLocked: false,
+    birthdayNote:
+      "Happy Birthday, Bunny.\n\nEvery keepsake you just unlocked is only a small echo of how much light you bring into my ordinary days. From our first dinner to cooking side-by-side, from stealing blankets to the way you smile the second I crack your fake anger—you are my favorite story.\n\nScan the seal above whenever you're ready. Here's to every chapter waiting ahead of us.\n\nAlways yours,\nBittu",
+    gifts: [
+      {
+        key: "bracelet",
+        name: "The Bracelet",
+        heading: "Close to Your Pulse",
+        subtitle: "A quiet keepsake meant to travel with you every day.",
+        revealNote: "For every moment my hand isn't right there to hold yours.",
+        digitIndices: [0],
+        clues: [
+          "For the moments I can't hold your hand myself.",
+          "A quiet circle meant to stay close to your pulse.",
+          "Clasp it on, and carry a piece of me everywhere."
+        ],
+        keywords: ["bracelet", "charm bracelet", "wrist bracelet", "hand bracelet", "bangle", "kada", "chain bracelet", "wristband", "wrist chain"],
+        photoData: ""
+      },
+      {
+        key: "sunflower",
+        name: "The Crocheted Sunflower",
+        heading: "A Bloom That Stays",
+        subtitle: "Hand-shaped with patience so it never loses its warmth.",
+        revealNote: "Bright, golden, and always turning toward the light—just like you.",
+        digitIndices: [1],
+        clues: [
+          "Real flowers fade too soon—you deserve something that stays.",
+          "Shaped by hand, one soft loop of yarn at a time, so it never wilts.",
+          "Bright, golden, and always turning toward the light—just like you."
+        ],
+        keywords: ["crocheted sunflower", "crochet sunflower", "knitted sunflower", "yarn sunflower", "handmade sunflower", "wool sunflower", "crochet flower", "crocheted flower"],
+        photoData: ""
+      },
+      {
+        key: "letter",
+        name: "The Letter",
+        heading: "Ink & Honesty",
+        subtitle: "Some words belong in your hands, never behind glass.",
+        revealNote: "Look up from the screen—the real one is waiting in Bittu's hands.",
+        digitIndices: [2],
+        clues: [
+          "Some feelings are too big for a screen.",
+          "Nothing bought off a shelf—just honesty, ink, and my heart.",
+          "Folded words waiting to be held in your hands and kept forever."
+        ],
+        keywords: ["letter", "love letter", "birthday letter", "handwritten letter", "note", "card", "envelope", "birthday note"],
+        photoData: ""
+      },
+      {
+        key: "dress",
+        name: "The Birthday Dress",
+        heading: "Woven in Caramel & Gold",
+        subtitle: "A silhouette saved for the main character of today.",
+        revealNote: "Save it for your spin—and watch me forget how to look away.",
+        digitIndices: [3],
+        clues: [
+          "The second I saw you smile in this, I knew today's favorite memory.",
+          "Made to catch the light and steal every glance in the room.",
+          "Save it for your spin—and watch me forget how to look away."
+        ],
+        keywords: ["dress", "birthday dress", "kurta", "kurti", "palazzo", "sharara", "outfit", "suit", "anarkali", "ethnic dress", "caramel dress", "bronze dress", "brown dress", "gown"],
+        photoData: ""
+      },
+      {
+        key: "fitbit",
+        name: "Fitbit Air",
+        heading: "Watching Over Your Heartbeat",
+        subtitle: "For all the healthy, unhurried years ahead of us.",
+        revealNote: "Light on your wrist—quietly looking out for the heartbeat that means everything to me.",
+        digitIndices: [4, 5],
+        clues: [
+          "Loving you means wanting you healthy beside me for the next sixty years.",
+          "Light on your wrist, quietly watching over your steps and your sleep.",
+          "It listens to the heartbeat that means everything to me."
+        ],
+        keywords: ["fitbit air", "fit bit air", "fitbit"],
+        photoData: ""
+      }
+    ],
+    questions: [
+      {
+        q: "Where did we go for our first date?",
+        options: ["Bowling", "Dinner", "Coffee & a long walk", "A late-night movie"],
+        answer: 1
+      },
+      {
+        q: "What is my actual #1 love language?",
+        options: ["Writing long paragraphs", "Buying surprises", "Annoying you", "Planning detailed itineraries"],
+        answer: 2
+      },
+      {
+        q: "Whenever we plan to meet, who reaches the location faster?",
+        options: ["Bunny", "Bittu", "Both at the exact same minute", "Always 20 minutes late"],
+        answer: 1
+      },
+      {
+        q: "What is my favorite thing for us to do together?",
+        options: ["Long drives", "Cooking together", "Watching thrillers", "Café hopping"],
+        answer: 1
+      },
+      {
+        q: "Who fell harder first?",
+        options: ["Bittu", "Bunny", "Both of us", "Still under legal dispute"],
+        answer: 2
+      },
+      {
+        q: "What is the fastest way for me to make you smile when you're pretending to be mad at me?",
+        options: ["Bringing you food", "Sending a long apology text", "Cuddling and tickling you until you crack", "Giving you space for an hour"],
+        answer: 2
+      },
+      {
+        q: "Once we're living together, what is the #1 thing we're definitely going to argue over?",
+        options: ["The AC temperature", "Who hogged the blanket", "What to watch while eating", "Who does the dishes"],
+        answer: 1
+      },
+      {
+        q: "What's a tiny habit of yours that you don't realize I secretly adore?",
+        options: [
+          "Falling asleep with your hand tucked against your cheek",
+          "Going full Chandramukhi mode while watching TV",
+          "Even the way you scold me",
+          "All of the above"
+        ],
+        answer: 3
+      },
+      {
+        q: "When do I think you look the absolute prettiest?",
+        options: [
+          "Dressed up for a big night out",
+          "Mid-laugh when you're not posing",
+          "Half-asleep with messy hair",
+          "Honestly, all of the above"
+        ],
+        answer: 3
+      },
+      {
+        q: "Out of everything we've done together, what am I most excited for next?",
+        options: ["Our next trip", "More café dates like today", "Finally winning an argument", "All of it—just with you"],
+        answer: 3
+      }
+    ]
+  };
+
+  function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function loadConfig() {
+    let base = deepClone(DEFAULT_CONFIG);
+    try {
+      const bakedEl = document.getElementById('baked-config-data');
+      if (bakedEl && bakedEl.textContent && bakedEl.textContent.trim() !== 'null') {
+        const baked = JSON.parse(bakedEl.textContent);
+        if (baked && typeof baked === 'object') base = Object.assign(base, baked);
+      }
+    } catch (e) {}
+    try {
+      const saved = SafeStore.get('bk_config_v4');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') base = Object.assign(base, parsed);
+      }
+    } catch (e) {}
+    return base;
+  }
+
+  function loadState() {
+    const def = {
+      screen: 'intro', // 'intro' | 'gift' | 'vault'
+      giftIndex: 0,
+      unlockedClues: [1, 1, 1, 1, 1], // 1..3 clues visible per gift
+      solvedGifts: [false, false, false, false, false],
+      vaultPhase: 'code', // 'code' | 'ritual' | 'qr'
+      vaultTyped: '',
+      fitbitPartialTries: 0
+    };
+    try {
+      const raw = SafeStore.get('bk_state_v4');
+      if (raw) return Object.assign(def, JSON.parse(raw));
+    } catch (e) {}
+    return def;
+  }
+
+  let CONFIG = loadConfig();
+  let STATE = loadState();
+
+  function saveConfig() { SafeStore.set('bk_config_v4', JSON.stringify(CONFIG)); }
+  function saveState() { SafeStore.set('bk_state_v4', JSON.stringify(STATE)); }
+
+  /* =========================================================
+     3. BESPOKE HIGH-CRAFT SVG ILLUSTRATIONS
+  ========================================================= */
+  function getGiftSVG(key) {
+    if (key === 'bracelet') {
+      return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="b-bg" cx="50%" cy="46%" r="60%">
+            <stop offset="0%" stop-color="#FFF7EB"/>
+            <stop offset="68%" stop-color="#EAD3B1"/>
+            <stop offset="100%" stop-color="#CBA574"/>
+          </radialGradient>
+          <linearGradient id="b-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFF0C4"/>
+            <stop offset="45%" stop-color="#D39D4E"/>
+            <stop offset="100%" stop-color="#7B4B19"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#b-bg)"/>
+        <ellipse cx="200" cy="218" rx="112" ry="26" fill="rgba(54,24,10,0.16)"/>
+        <ellipse cx="200" cy="152" rx="92" ry="52" fill="none" stroke="url(#b-gold)" stroke-width="11" stroke-dasharray="18 5" stroke-linecap="round"/>
+        <ellipse cx="200" cy="152" rx="92" ry="52" fill="none" stroke="#FFF4D4" stroke-width="2" opacity="0.72"/>
+        <!-- Delicate heart charm -->
+        <g transform="translate(200,204)">
+          <circle cx="0" cy="-6" r="5" fill="none" stroke="url(#b-gold)" stroke-width="2.5"/>
+          <path d="M0 18 C-14 8 -20 -2 -11 -9 C-5 -13 0 -7 0 -3 C0 -7 5 -13 11 -9 C20 -2 14 8 0 18 Z" fill="url(#b-gold)" stroke="#6B3D12" stroke-width="1.2"/>
+          <circle cx="-5" cy="-3" r="2.2" fill="#FFF7DE" opacity="0.8"/>
+        </g>
+        <!-- Tiny brass sparkle stars -->
+        <g fill="#B67B35" opacity="0.75">
+          <path d="M98 84 L101 91 L108 94 L101 97 L98 104 L95 97 L88 94 L95 91 Z"/>
+          <path d="M306 76 L308 82 L314 84 L308 86 L306 92 L304 86 L298 84 L304 82 Z"/>
+          <circle cx="294" cy="218" r="2.5"/>
+          <circle cx="106" cy="206" r="2"/>
+        </g>
+      </svg>`;
+    }
+
+    if (key === 'sunflower') {
+      // Single handcrafted crocheted sunflower (ZERO bee!)
+      let petals = '';
+      for (let i = 0; i < 16; i++) {
+        const ang = i * 22.5;
+        const shade = i % 2 === 0 ? '#E8A72A' : '#D58C1B';
+        petals += `<g transform="rotate(${ang} 200 124)">
+          <path d="M200 62 C214 78 214 102 200 116 C186 102 186 78 200 62 Z" fill="${shade}" stroke="#9D5E0D" stroke-width="1.6"/>
+          <path d="M200 72 L200 108" stroke="#F8D277" stroke-width="1.4" stroke-dasharray="3 3" stroke-linecap="round"/>
+        </g>`;
+      }
+      return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="sf-bg" cx="50%" cy="42%" r="65%">
+            <stop offset="0%" stop-color="#FFF8EC"/>
+            <stop offset="68%" stop-color="#EBD6B6"/>
+            <stop offset="100%" stop-color="#CEAA7B"/>
+          </radialGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#sf-bg)"/>
+        <!-- Yarn-wrapped stem & crocheted leaves -->
+        <path d="M200 158 Q196 220 202 278" fill="none" stroke="#4D6B42" stroke-width="9" stroke-linecap="round"/>
+        <path d="M200 162 Q196 220 202 274" fill="none" stroke="#709461" stroke-width="2" stroke-dasharray="4 4"/>
+        <path d="M198 216 C166 202 148 212 144 232 C164 238 186 232 198 220 Z" fill="#597A4C" stroke="#364E2E" stroke-width="1.6"/>
+        <path d="M201 232 C230 218 250 226 254 246 C234 252 214 246 201 236 Z" fill="#4C6B40" stroke="#364E2E" stroke-width="1.6"/>
+        ${petals}
+        <!-- Crocheted cocoa yarn center -->
+        <circle cx="200" cy="124" r="32" fill="#4E2B18" stroke="#2D160A" stroke-width="2.2"/>
+        <circle cx="200" cy="124" r="24" fill="none" stroke="#78462A" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <circle cx="200" cy="124" r="15" fill="none" stroke="#8C5636" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="200" cy="124" r="6" fill="#6D3D23"/>
+      </svg>`;
+    }
+
+    if (key === 'letter') {
+      // Classic folded wax-sealed envelope (ZERO mention/visual of coffee or fire!)
+      return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="lt-bg" cx="50%" cy="48%" r="65%">
+            <stop offset="0%" stop-color="#FFF8EE"/>
+            <stop offset="70%" stop-color="#E9D3B3"/>
+            <stop offset="100%" stop-color="#CBA677"/>
+          </radialGradient>
+          <linearGradient id="lt-env" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFDF8"/>
+            <stop offset="100%" stop-color="#E8D8BE"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#lt-bg)"/>
+        <rect x="86" y="88" width="228" height="142" rx="10" fill="rgba(52,24,10,0.18)" transform="translate(4,8)"/>
+        <rect x="86" y="84" width="228" height="142" rx="10" fill="url(#lt-env)" stroke="#A57C48" stroke-width="2"/>
+        <!-- Envelope folds -->
+        <path d="M88 224 L182 152 M312 224 L218 152" stroke="#CBB18B" stroke-width="1.6"/>
+        <path d="M88 86 L200 164 L312 86" fill="#F8EFE0" stroke="#B48C56" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Crimson-gold wax seal -->
+        <circle cx="200" cy="160" r="22" fill="#8C2814" stroke="#E2BD7D" stroke-width="2"/>
+        <circle cx="200" cy="160" r="16" fill="none" stroke="#D9A964" stroke-width="1.1" opacity="0.7"/>
+        <path d="M200 168 C193 162 190 156 194 153 C197 151 200 154 200 156 C200 154 203 151 206 153 C210 156 207 162 200 168 Z" fill="#FCE9C8"/>
+      </svg>`;
+    }
+
+    if (key === 'dress') {
+      // Bespoke faceless editorial fashion illustration of the caramel-bronze floral embroidered kurta, satin palazzo & sheer dupatta
+      let embroidery = '';
+      const pts = [
+        [188,108],[210,110],[198,120],[184,128],[214,129],[199,138],
+        [186,147],[213,148],[198,158],[182,167],[216,166],[196,176],
+        [179,185],[220,185],[199,193],[184,199],[214,199]
+      ];
+      pts.forEach(([x, y], idx) => {
+        const r = idx % 3 === 0 ? 4.2 : 3.2;
+        embroidery += `<g transform="translate(${x},${y})" opacity="0.88">
+          <circle cx="0" cy="0" r="${r}" fill="#FBF3E4"/>
+          <circle cx="${r}" cy="0" r="1.7" fill="#EAD5B2"/>
+          <circle cx="${-r}" cy="0" r="1.7" fill="#EAD5B2"/>
+          <circle cx="0" cy="${r}" r="1.7" fill="#EAD5B2"/>
+          <circle cx="0" cy="${-r}" r="1.7" fill="#EAD5B2"/>
+          <circle cx="0" cy="0" r="1.4" fill="#B57945"/>
+        </g>`;
+      });
+
+      return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="dr-bg" cx="50%" cy="46%" r="65%">
+            <stop offset="0%" stop-color="#FFF9F0"/>
+            <stop offset="68%" stop-color="#EDD9BC"/>
+            <stop offset="100%" stop-color="#D2AE81"/>
+          </radialGradient>
+          <linearGradient id="dr-bronze" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#C98F5D"/>
+            <stop offset="50%" stop-color="#A66B3E"/>
+            <stop offset="100%" stop-color="#7A4824"/>
+          </linearGradient>
+          <linearGradient id="dr-satin" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#9A6035"/>
+            <stop offset="32%" stop-color="#C89161"/>
+            <stop offset="55%" stop-color="#8B532B"/>
+            <stop offset="78%" stop-color="#C48C5B"/>
+            <stop offset="100%" stop-color="#7E4923"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="300" fill="url(#dr-bg)"/>
+        <!-- Soft studio arch -->
+        <path d="M118 282 L118 118 A82 82 0 0 1 282 118 L282 282 Z" fill="rgba(255,252,245,0.52)" stroke="rgba(165,120,66,0.28)" stroke-width="1.4"/>
+        <!-- Flowing sheer bronze dupatta swept wide -->
+        <path d="M168 112 C136 116 106 132 82 156 C96 176 122 184 156 164 C168 156 174 134 176 118 Z" fill="rgba(168,107,62,0.52)" stroke="rgba(122,72,36,0.45)" stroke-width="1.2"/>
+        <path d="M232 112 C264 116 294 132 318 156 C304 176 278 184 244 164 C232 156 226 134 224 118 Z" fill="rgba(168,107,62,0.52)" stroke="rgba(122,72,36,0.45)" stroke-width="1.2"/>
+        <!-- Stylized faceless silhouette (head, soft bun, graceful arms) -->
+        <circle cx="200" cy="40" r="10" fill="#2A1A13"/>
+        <ellipse cx="200" cy="54" rx="13" ry="15" fill="#D9A782"/>
+        <path d="M187 50 C188 38 212 38 213 50 C208 44 192 44 187 50 Z" fill="#2A1A13"/>
+        <rect x="195" y="67" width="10" height="14" rx="4" fill="#D9A782"/>
+        <!-- Outstretched dancing arms -->
+        <path d="M178 92 C154 106 128 118 96 134" fill="none" stroke="#D9A782" stroke-width="9" stroke-linecap="round"/>
+        <path d="M222 92 C246 106 272 118 304 134" fill="none" stroke="#D9A782" stroke-width="9" stroke-linecap="round"/>
+        <!-- Flowing satin bronze palazzo pants -->
+        <path d="M176 204 L162 280 L199 280 L200 226 L201 280 L238 280 L224 204 Z" fill="url(#dr-satin)" stroke="#6C3D1E" stroke-width="1.2"/>
+        <path d="M180 212 L175 278 M220 212 L225 278" stroke="rgba(255,236,208,0.34)" stroke-width="2"/>
+        <!-- Sleeveless caramel-bronze embroidered kurta -->
+        <path d="M182 82 L218 82 L224 114 L228 206 C210 212 190 212 172 206 L176 114 Z" fill="url(#dr-bronze)" stroke="#6B3C1D" stroke-width="1.5"/>
+        <!-- Neckline & scalloped embroidered hem -->
+        <path d="M190 82 Q200 94 210 82" fill="#D9A782" stroke="#F7E8D0" stroke-width="1.8"/>
+        <path d="M173 203 Q180 210 187 203 Q194 210 200 203 Q206 210 213 203 Q220 210 227 203" fill="none" stroke="#FBF2E2" stroke-width="2.2"/>
+        ${embroidery}
+      </svg>`;
+    }
+
+    // Fitbit Air
+    return `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="fb-bg" cx="50%" cy="46%" r="65%">
+          <stop offset="0%" stop-color="#FFF8EE"/>
+          <stop offset="68%" stop-color="#EBD5B6"/>
+          <stop offset="100%" stop-color="#CCA677"/>
+        </radialGradient>
+        <linearGradient id="fb-strap" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5C4436"/>
+          <stop offset="50%" stop-color="#8A6B56"/>
+          <stop offset="100%" stop-color="#4A3428"/>
+        </linearGradient>
+        <linearGradient id="fb-bezel" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F6D9A4"/>
+          <stop offset="55%" stop-color="#C08944"/>
+          <stop offset="100%" stop-color="#7B4B19"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="300" fill="url(#fb-bg)"/>
+      <ellipse cx="200" cy="264" rx="64" ry="12" fill="rgba(52,24,10,0.16)"/>
+      <!-- Top & bottom bands -->
+      <rect x="176" y="34" width="48" height="72" rx="14" fill="url(#fb-strap)" stroke="#3B271D" stroke-width="1.5"/>
+      <rect x="176" y="194" width="48" height="72" rx="14" fill="url(#fb-strap)" stroke="#3B271D" stroke-width="1.5"/>
+      <!-- Sleek tracker casing -->
+      <rect x="166" y="88" width="68" height="124" rx="26" fill="url(#fb-bezel)" stroke="#6B3E13" stroke-width="2"/>
+      <rect x="173" y="95" width="54" height="110" rx="21" fill="#18120F"/>
+      <!-- Heartbeat & time glow -->
+      <path d="M180 156 L190 156 L195 142 L201 168 L206 150 L210 156 L220 156" fill="none" stroke="#E8B874" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M200 132 C195 127 192 123 195 120 C197 118 200 120 200 122 C200 120 203 118 205 120 C208 123 205 127 200 132 Z" fill="#D45B38"/>
+      <text x="200" y="186" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#DFC08A" letter-spacing="1.5">AIR</text>
+    </svg>`;
+  }
+
+  /* =========================================================
+     4. WEB AUDIO SYNTHESIZER (Harp, Woodblock, Heartbeat)
+  ========================================================= */
+  let soundOn = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+    return audioCtx;
+  }
+
+  function playNote(freq, delay, dur, vol, type) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.12, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.5));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + (dur || 0.5) + 0.03);
+    } catch (e) {}
+  }
+
+  const SFX = {
+    tap() { playNote(440, 0, 0.09, 0.05, 'sine'); },
+    wrong() { playNote(185, 0, 0.14, 0.09, 'triangle'); playNote(155, 0.1, 0.18, 0.08, 'triangle'); },
+    clueUnlock() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, i * 0.075, 0.55, 0.11, 'triangle')); },
+    giftReveal() { [392, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => playNote(f, i * 0.07, 0.8, 0.12, 'triangle')); },
+    heartbeat() { playNote(92, 0, 0.14, 0.14, 'sine'); playNote(76, 0.13, 0.16, 0.1, 'sine'); },
+    finaleBloom() { [261.63, 329.63, 392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playNote(f, i * 0.08, 1.35, 0.13, 'triangle')); }
+  };
+
+  /* =========================================================
+     5. 60FPS CANDLELIGHT EMBERS & CELEBRATION FOUNTAINS
+  ========================================================= */
+  const Embers = (() => {
+    const canvas = document.getElementById('ember-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, dpr = 1;
+    const ambient = [];
+    const bursts = [];
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnAmbient(initial) {
+      return {
+        x: Math.random() * W,
+        y: initial ? Math.random() * H : H + 10 + Math.random() * 40,
+        r: 0.9 + Math.random() * 2.2,
+        vy: -(0.22 + Math.random() * 0.55),
+        vx: (Math.random() - 0.5) * 0.25,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.22 + Math.random() * 0.55,
+        hue: Math.random() > 0.35 ? '229,185,112' : '212,110,56'
+      };
+    }
+
+    function burst(cx, cy, count) {
+      const x = cx == null ? W * 0.5 : cx;
+      const y = cy == null ? H * 0.38 : cy;
+      const n = count || 42;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.6 + Math.random() * 5.2;
+        bursts.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.2,
+          r: 1.6 + Math.random() * 3.1,
+          life: 1,
+          decay: 0.013 + Math.random() * 0.015,
+          col: i % 3 === 0 ? '255,235,190' : (i % 3 === 1 ? '224,167,86' : '206,96,44')
+        });
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < ambient.length; i++) {
+        const p = ambient[i];
+        p.phase += 0.02;
+        p.x += p.vx + Math.sin(p.phase) * 0.22;
+        p.y += p.vy;
+        if (p.y < -15) ambient[i] = spawnAmbient(false);
+        const tw = 0.65 + 0.35 * Math.sin(p.phase * 1.8);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${p.hue},${(p.alpha * tw).toFixed(3)})`;
+        ctx.fill();
+      }
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.08;
+        b.vx *= 0.985;
+        b.life -= b.decay;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${b.col},${b.life.toFixed(3)})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    resize();
+    for (let i = 0; i < 42; i++) ambient.push(spawnAmbient(true));
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(tick);
+    return { burst };
+  })();
+
+  /* =========================================================
+     6. INTERACTIVE 3D STAGE CONTROLLER (Drag + Inertia + Float)
+  ========================================================= */
+  function attach3DStage(stageId, pivotId, initRx, initRy, autoSpeed) {
+    const stage = document.getElementById(stageId);
+    const pivot = document.getElementById(pivotId);
+    if (!stage || !pivot) return;
+
+    let rx = initRx, ry = initRy;
+    let vRx = 0, vRy = 0;
+    let dragging = false, lastX = 0, lastY = 0;
+    let t = Math.random() * 10;
+
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      ry += dx * 0.65;
+      rx = Math.max(-55, Math.min(55, rx - dy * 0.5));
+      vRy = dx * 0.22;
+      vRx = -dy * 0.14;
+    });
+    const endDrag = () => { dragging = false; };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    function loop() {
+      t += 0.025;
+      if (!dragging) {
+        ry += autoSpeed + vRy;
+        rx = Math.max(-55, Math.min(55, rx + vRx));
+        vRy *= 0.93;
+        vRx *= 0.93;
+        // Gently drift pitch back toward default
+        rx += (initRx - rx) * 0.015;
+      }
+      const bob = Math.sin(t) * 6;
+      pivot.style.transform = `translateY(${bob.toFixed(2)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  attach3DStage('stage-intro', 'pivot-intro', -8, -22, 0.35);
+  attach3DStage('stage-gift', 'pivot-gift', -18, 28, 0.42);
+  attach3DStage('stage-vault', 'pivot-vault', 14, 0, 0.35);
+
+  /* =========================================================
+     7. VERIFIED ISO/IEC 18004 PURE-JS QR ENCODER (V1-V6, ECC-M)
+  ========================================================= */
+  const PureQR = (() => {
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      GF_EXP[i] = x; GF_LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+
+    function rsEncode(data, nsym) {
+      let gen = [1];
+      for (let i = 0; i < nsym; i++) {
+        const ng = new Array(gen.length + 1).fill(0);
+        const f = GF_EXP[i];
+        for (let j = 0; j < gen.length; j++) {
+          ng[j] ^= gen[j];
+          ng[j + 1] ^= gfMul(gen[j], f);
+        }
+        gen = ng;
+      }
+      const res = data.concat(new Array(nsym).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 1; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    const VER_M = {
+      1: [21, 16, 10, 1, []],
+      2: [25, 28, 16, 1, [6, 18]],
+      3: [29, 44, 26, 1, [6, 22]],
+      4: [33, 64, 18, 2, [6, 26]],
+      5: [37, 86, 24, 2, [6, 30]],
+      6: [41, 108, 16, 4, [6, 34]]
+    };
+
+    function formatBits(ecBits, mask) {
+      const data = (ecBits << 3) | mask;
+      let rem = data << 10;
+      for (let i = 14; i >= 10; i--) {
+        if (rem & (1 << i)) rem ^= (0x537 << (i - 10));
+      }
+      return ((data << 10) | rem) ^ 0x5412;
+    }
+
+    function encode(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      let ver = 0;
+      for (let v = 1; v <= 6; v++) {
+        if (bytes.length + 2 <= VER_M[v][1]) { ver = v; break; }
+      }
+      if (!ver) ver = 6;
+      const [size, totalData, ecLen, nblocks, align] = VER_M[ver];
+      const trimmed = bytes.slice(0, totalData - 2);
+
+      const bits = [];
+      const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      push(0b0100, 4);
+      push(trimmed.length, 8);
+      trimmed.forEach(b => push(b, 8));
+      const maxBits = totalData * 8;
+      push(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const cw = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        cw.push(v);
+      }
+      const pad = [0xEC, 0x11];
+      let pi = 0;
+      while (cw.length < totalData) cw.push(pad[pi++ % 2]);
+
+      const blkLen = totalData / nblocks;
+      const dBlocks = [], eBlocks = [];
+      for (let b = 0; b < nblocks; b++) {
+        const db = cw.slice(b * blkLen, (b + 1) * blkLen);
+        dBlocks.push(db);
+        eBlocks.push(rsEncode(db, ecLen));
+      }
+      const finalCw = [];
+      for (let i = 0; i < blkLen; i++) for (let b = 0; b < nblocks; b++) finalCw.push(dBlocks[b][i]);
+      for (let i = 0; i < ecLen; i++) for (let b = 0; b < nblocks; b++) finalCw.push(eBlocks[b][i]);
+
+      const mat = Array.from({ length: size }, () => new Uint8Array(size));
+      const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+      const setF = (r, c, v) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) { mat[r][c] = v ? 1 : 0; isFunc[r][c] = 1; }
+      };
+
+      [[0, 0], [0, size - 7], [size - 7, 0]].forEach(([fr, fc]) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inOut = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const onB = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inIn = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setF(fr + dr, fc + dc, inOut && (onB || inIn));
+          }
+        }
+      });
+      for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+      align.forEach(ar => align.forEach(ac => {
+        if (isFunc[ar][ac]) return;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          setF(ar + dr, ac + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+      }));
+      for (let i = 0; i < 9; i++) { if (i !== 6) { setF(8, i, 0); setF(i, 8, 0); } }
+      for (let i = 0; i < 8; i++) { setF(8, size - 1 - i, 0); setF(size - 1 - i, 8, 0); }
+      setF(size - 8, 8, 1);
+
+      const stream = [];
+      finalCw.forEach(b => { for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1); });
+      let bi = 0, up = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let idx = 0; idx < size; idx++) {
+          const row = up ? (size - 1 - idx) : idx;
+          for (let dc = 0; dc >= -1; dc--) {
+            const c = col + dc;
+            if (!isFunc[row][c]) mat[row][c] = bi < stream.length ? stream[bi++] : 0;
+          }
+        }
+        up = !up;
+      }
+
+      const masks = [
+        (r, c) => (r + c) % 2 === 0,
+        (r, c) => r % 2 === 0,
+        (r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => ((r >> 1) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+
+      const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      const c2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+
+      let best = null, bestScore = 1e9;
+      for (let mi = 0; mi < 8; mi++) {
+        const m = mat.map(row => new Uint8Array(row));
+        const fn = masks[mi];
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+          if (!isFunc[r][c] && fn(r, c)) m[r][c] ^= 1;
+        }
+        const fb = formatBits(0b00, mi);
+        for (let i = 0; i < 15; i++) {
+          const bit = (fb >> (14 - i)) & 1;
+          m[c1[i][0]][c1[i][1]] = bit;
+          m[c2[i][0]][c2[i][1]] = bit;
+        }
+        let score = 0, dark = 0;
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 0; c < size; c++) {
+            dark += m[r][c];
+            if (c > 0) {
+              if (m[r][c] === m[r][c - 1]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+              else run = 1;
+            }
+          }
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (m[r][c] === m[r - 1][c]) { run++; if (run === 5) score += 3; else if (run > 5) score += 1; }
+            else run = 1;
+          }
+        }
+        for (let r = 0; r < size - 1; r++) for (let c = 0; c < size - 1; c++) {
+          const v = m[r][c];
+          if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+        }
+        score += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+        if (score < bestScore) { bestScore = score; best = m; }
+      }
+      return best;
+    }
+
+    function renderSVG(text) {
+      const m = encode(text);
+      const sz = m.length;
+      const q = 4;
+      const total = sz + q * 2;
+      let rects = '';
+      for (let r = 0; r < sz; r++) {
+        for (let c = 0; c < sz; c++) {
+          if (m[r][c]) rects += `<rect x="${c + q}" y="${r + q}" width="1" height="1"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+        <rect width="${total}" height="${total}" fill="#FFFFFF"/>
+        <g fill="#000000">${rects}</g>
+      </svg>`;
+    }
+
+    return { renderSVG };
+  })();
+
+  /* =========================================================
+     8. UI HELPERS & RENDERING
+  ========================================================= */
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function getUnlockedDigitsMap() {
+    const map = {};
+    const code = (CONFIG.masterCode || '122899').padEnd(6, '0');
+    CONFIG.gifts.forEach((g, idx) => {
+      if (STATE.solvedGifts[idx]) {
+        g.digitIndices.forEach(di => { map[di] = code[di]; });
+      }
+    });
+    return map;
+  }
+
+  function renderHeader() {
+    // Code slots
+    const slotsEl = document.getElementById('header-code-slots');
+    const unlocked = getUnlockedDigitsMap();
+    slotsEl.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const div = document.createElement('div');
+      div.className = 'code-slot' + (unlocked[i] !== undefined ? ' filled' : '');
+      div.textContent = unlocked[i] !== undefined ? unlocked[i] : '·';
+      slotsEl.appendChild(div);
+    }
+
+    // Progress ribbon
+    const rib = document.getElementById('progress-ribbon');
+    rib.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const btn = document.createElement('button');
+      const isActive = STATE.screen === 'gift' && STATE.giftIndex === i;
+      const isDone = STATE.solvedGifts[i];
+      btn.className = 'step-pill' + (isActive ? ' active' : '') + (isDone ? ' done' : '');
+      btn.innerHTML = `<div class="dot">${isDone ? '✓' : (i + 1)}</div><span>0${i + 1}</span>`;
+      btn.onclick = () => { SFX.tap(); goToGift(i); };
+      rib.appendChild(btn);
+    }
+    const vBtn = document.createElement('button');
+    const vActive = STATE.screen === 'vault';
+    const vDone = STATE.vaultPhase === 'qr';
+    vBtn.className = 'step-pill' + (vActive ? ' active' : '') + (vDone ? ' done' : '');
+    vBtn.innerHTML = `<div class="dot">${vDone ? '✓' : '✦'}</div><span>VAULT</span>`;
+    vBtn.onclick = () => { SFX.tap(); goToVault(); };
+    rib.appendChild(vBtn);
+  }
+
+  function renderIntro() {
+    document.getElementById('intro-kicker').textContent = `A PRIVATE KEEPSAKE FOR ${CONFIG.herName.toUpperCase()}`;
+    const hInit = (CONFIG.herName || 'B')[0].toUpperCase();
+    const mInit = (CONFIG.myName || 'B')[0].toUpperCase();
+    document.getElementById('folio-monogram').textContent = `${hInit} & ${mInit}`;
+    const anySolved = STATE.solvedGifts.some(Boolean);
+    document.getElementById('btn-start').textContent = anySolved ? 'Continue the Keepsake' : 'Open Gift 01';
+    document.getElementById('footer-curator-wrap').classList.toggle('hidden', !!CONFIG.cafeLocked);
+  }
+
+  function renderGift() {
+    const idx = STATE.giftIndex;
+    const g = CONFIG.gifts[idx];
+    const solved = STATE.solvedGifts[idx];
+    const openClues = STATE.unlockedClues[idx] || 1;
+
+    document.getElementById('gift-kicker').textContent = `GIFT 0${idx + 1} OF 05`;
+    document.getElementById('gift-heading').textContent = g.heading;
+    document.getElementById('gift-subtitle').textContent = g.subtitle;
+    document.getElementById('box-num-badge').textContent = `0${idx + 1}`;
+
+    // Toggle 3D box vs Portrait Reveal
+    const stageEl = document.getElementById('stage-gift');
+    const boxEl = document.getElementById('gift-box-3d');
+    const revealWrap = document.getElementById('gift-reveal-wrap');
+    const guessCard = document.getElementById('guess-card');
+
+    boxEl.classList.remove('opening');
+    document.getElementById('charm-c2').classList.toggle('popped', openClues >= 2);
+    document.getElementById('charm-c3').classList.toggle('popped', openClues >= 3);
+
+    if (solved) {
+      stageEl.classList.add('hidden');
+      revealWrap.classList.remove('hidden');
+      guessCard.classList.add('hidden');
+
+      const artEl = document.getElementById('gift-reveal-art');
+      if (g.photoData) {
+        artEl.innerHTML = `<img src="${g.photoData}" alt="${g.name}" />`;
+      } else {
+        artEl.innerHTML = getGiftSVG(g.key);
+      }
+
+      const code = (CONFIG.masterCode || '122899').padEnd(6, '0');
+      const digits = g.digitIndices.map(di => code[di]).join(' · ');
+      document.getElementById('gift-digit-stamp').textContent =
+        g.digitIndices.length > 1 ? `✦ VAULT DIGITS UNLOCKED: ${digits}` : `✦ VAULT DIGIT UNLOCKED: ${digits}`;
+      document.getElementById('gift-reveal-name').textContent = g.name;
+      document.getElementById('gift-reveal-note').textContent = g.revealNote;
+      document.getElementById('btn-next-gift').textContent =
+        idx < 4 ? `Continue to Gift 0${idx + 2}` : 'Proceed to the Final Vault ✦';
+    } else {
+      stageEl.classList.remove('hidden');
+      revealWrap.classList.add('hidden');
+      guessCard.classList.remove('hidden');
+      document.getElementById('guess-input').value = '';
+      const nudge = document.getElementById('guess-nudge');
+      nudge.classList.remove('show');
+      nudge.textContent = '';
+    }
+
+    // Render 3 Clues
+    const cWrap = document.getElementById('clues-container');
+    cWrap.innerHTML = '';
+    for (let c = 0; c < 3; c++) {
+      const card = document.createElement('div');
+      card.className = 'parchment-card';
+      const isRevealed = (c + 1) <= openClues || solved;
+      if (isRevealed) {
+        card.innerHTML = `
+          <div class="clue-header"><span class="clue-label">CLUE 0${c + 1}</span></div>
+          <p class="clue-text">${escapeHTML(g.clues[c])}</p>`;
+      } else {
+        const canOpenNow = (c + 1) === openClues + 1;
+        card.innerHTML = `
+          <button class="clue-locked-btn" data-clue-slot="${c}">
+            <div>
+              <div class="clue-label" style="margin-bottom:4px;">CLUE 0${c + 1} · SEALED</div>
+              <div class="clue-locked-title">${canOpenNow ? `Answer a Memory Question to Unlock Clue 0${c + 1}` : `Unlock Clue 0${c} first`}</div>
+            </div>
+            <div class="wax-seal-mini">✦</div>
+          </button>`;
+        card.querySelector('button').onclick = () => {
+          SFX.tap();
+          if (!canOpenNow) { showToast(`Unseal Clue 0${c} first`); return; }
+          openMemoryQuiz(idx, c);
+        };
+      }
+      cWrap.appendChild(card);
+    }
+  }
+
+  function escapeHTML(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================
+     9. MEMORY QUIZ (3D FLIPPING CARD)
+  ========================================================= */
+  let activeQuizCtx = null;
+
+  function openMemoryQuiz(giftIdx, clueSlot) {
+    // clueSlot is 1 (Clue 02) or 2 (Clue 03) -> maps directly to Q0..Q9
+    const qIdx = giftIdx * 2 + (clueSlot - 1);
+    const qObj = CONFIG.questions[qIdx] || CONFIG.questions[0];
+    activeQuizCtx = { giftIdx, clueSlot, qIdx };
+
+    const card3d = document.getElementById('quiz-card-3d');
+    card3d.classList.remove('flipped', 'wobble');
+
+    document.getElementById('quiz-kicker').textContent = `MEMORY ${qIdx + 1} OF 10 · FOR CLUE 0${clueSlot + 1}`;
+    document.getElementById('quiz-question-text').textContent = qObj.q;
+
+    const nudge = document.getElementById('quiz-nudge');
+    nudge.classList.remove('show');
+    nudge.textContent = '';
+
+    const optsWrap = document.getElementById('quiz-options');
+    optsWrap.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+    qObj.options.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt-btn';
+      btn.innerHTML = `<span class="opt-letter">${letters[oi]}</span><span>${escapeHTML(optText)}</span>`;
+      btn.onclick = () => handleQuizAnswer(oi, btn, qObj);
+      optsWrap.appendChild(btn);
+    });
+
+    document.getElementById('modal-quiz').classList.add('open');
+  }
+
+  function handleQuizAnswer(choiceIdx, btnEl, qObj) {
+    if (choiceIdx === Number(qObj.answer)) {
+      btnEl.classList.add('correct');
+      SFX.clueUnlock();
+      Embers.burst(window.innerWidth / 2, window.innerHeight * 0.42, 44);
+
+      const { giftIdx, clueSlot } = activeQuizCtx;
+      if (STATE.unlockedClues[giftIdx] < clueSlot + 1) {
+        STATE.unlockedClues[giftIdx] = clueSlot + 1;
+        saveState();
+      }
+      document.getElementById('quiz-unlocked-label').textContent = `CLUE 0${clueSlot + 1} UNSEALED`;
+      document.getElementById('quiz-unlocked-clue').textContent = CONFIG.gifts[giftIdx].clues[clueSlot];
+
+      setTimeout(() => {
+        document.getElementById('quiz-card-3d').classList.add('flipped');
+      }, 280);
+    } else {
+      btnEl.classList.add('wrong');
+      SFX.wrong();
+      const card3d = document.getElementById('quiz-card-3d');
+      card3d.classList.remove('wobble');
+      void card3d.offsetWidth;
+      card3d.classList.add('wobble');
+      const nudge = document.getElementById('quiz-nudge');
+      nudge.textContent = "Not quite—think about us and try another one.";
+      nudge.classList.add('show');
+    }
+  }
+
+  document.getElementById('btn-close-quiz').onclick = () => {
+    SFX.tap();
+    document.getElementById('modal-quiz').classList.remove('open');
+  };
+  document.getElementById('btn-quiz-continue').onclick = () => {
+    SFX.tap();
+    document.getElementById('modal-quiz').classList.remove('open');
+    renderGift();
+  };
+
+  /* =========================================================
+     10. SMART GUESS CHECKER (Nudges + Animated 3D Unwrap)
+  ========================================================= */
+  function normalizeGuess(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function submitGuess() {
+    const idx = STATE.giftIndex;
+    const g = CONFIG.gifts[idx];
+    const raw = document.getElementById('guess-input').value;
+    const norm = normalizeGuess(raw);
+    const nudge = document.getElementById('guess-nudge');
+
+    if (!norm) {
+      SFX.wrong();
+      nudge.textContent = "Type your guess first—or unlock another clue above.";
+      nudge.classList.add('show');
+      return;
+    }
+
+    // Smart nudge for Sunflower without handmade/crochet qualifier
+    if (g.key === 'sunflower' && (norm === 'sunflower' || norm === 'flower' || norm === 'sun flower')) {
+      SFX.wrong();
+      nudge.textContent = "So close! Think about what makes this sunflower never wilt—how is it made?";
+      nudge.classList.add('show');
+      return;
+    }
+
+    // Smart nudge for Fitbit Air if generic watch/tracker or first bare "fitbit"
+    if (g.key === 'fitbit') {
+      const generic = ['watch', 'smartwatch', 'smart watch', 'tracker', 'fitness tracker', 'fitness band', 'band', 'health band'];
+      if (generic.includes(norm)) {
+        SFX.wrong();
+        nudge.textContent = "Right on the trail! Can you name the exact band?";
+        nudge.classList.add('show');
+        return;
+      }
+      if (norm === 'fitbit' && STATE.fitbitPartialTries < 1) {
+        STATE.fitbitPartialTries++;
+        saveState();
+        SFX.wrong();
+        nudge.textContent = "Almost there—it's a two-word name! Fitbit ___ (light as a breeze)?";
+        nudge.classList.add('show');
+        return;
+      }
+    }
+
+    const matched = g.keywords.some(kw => {
+      const nk = normalizeGuess(kw);
+      return nk && (norm === nk || norm.includes(nk));
+    });
+
+    if (matched) {
+      SFX.giftReveal();
+      Embers.burst(window.innerWidth / 2, window.innerHeight * 0.34, 65);
+      const boxEl = document.getElementById('gift-box-3d');
+      boxEl.classList.add('opening');
+
+      STATE.solvedGifts[idx] = true;
+      STATE.unlockedClues[idx] = 3;
+      saveState();
+      renderHeader();
+
+      setTimeout(() => {
+        renderGift();
+      }, 680);
+    } else {
+      SFX.wrong();
+      const openClues = STATE.unlockedClues[idx] || 1;
+      nudge.textContent = openClues < 3
+        ? `Not quite that one—try unlocking Clue 0${openClues + 1} above!`
+        : "Not quite—re-read the three whispers slowly, you've got this.";
+      nudge.classList.add('show');
+    }
+  }
+
+  document.getElementById('btn-submit-guess').onclick = submitGuess;
+  document.getElementById('guess-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submitGuess();
+  });
+  document.getElementById('btn-next-gift').onclick = () => {
+    SFX.tap();
+    if (STATE.giftIndex < 4) goToGift(STATE.giftIndex + 1);
+    else goToVault();
+  };
+
+  /* Interactive 3D tilt on revealed portrait card */
+  const revFrame = document.getElementById('gift-reveal-frame');
+  if (revFrame) {
+    revFrame.addEventListener('pointermove', (e) => {
+      const r = revFrame.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      revFrame.style.transform = `rotateY(${(px * 10).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg)`;
+    });
+    revFrame.addEventListener('pointerleave', () => { revFrame.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
+  }
+
+  /* =========================================================
+     11. VAULT ASTROLABE, MASTER CODE & TWO-THUMB RITUAL
+  ========================================================= */
+  const astroWrap = document.getElementById('astrolabe-3d');
+  const astroRings = [];
+  const ringConfigs = [
+    { size: 192, rx: 68, ry: 12 },
+    { size: 168, rx: -56, ry: 34 },
+    { size: 146, rx: 42, ry: -50 },
+    { size: 124, rx: -70, ry: -20 },
+    { size: 102, rx: 28, ry: 65 },
+    { size: 82,  rx: -36, ry: -62 }
+  ];
+  ringConfigs.forEach((rc) => {
+    const el = document.createElement('div');
+    el.className = 'astro-ring';
+    el.style.width = rc.size + 'px';
+    el.style.height = rc.size + 'px';
+    el.style.marginLeft = (-rc.size / 2) + 'px';
+    el.style.marginTop = (-rc.size / 2) + 'px';
+    el.style.transform = `rotateX(${rc.rx}deg) rotateY(${rc.ry}deg)`;
+    astroWrap.appendChild(el);
+    astroRings.push({ el, rc });
+  });
+
+  function updateAstrolabe(litCount, aligned) {
+    astroRings.forEach((item, idx) => {
+      const isLit = idx < litCount;
+      item.el.classList.toggle('lit', isLit);
+      if (aligned) {
+        item.el.style.transform = `rotateX(${(idx * 6)}deg) rotateY(${(idx * 6)}deg)`;
+      } else {
+        item.el.style.transform = `rotateX(${item.rc.rx}deg) rotateY(${item.rc.ry}deg)`;
+      }
+    });
+  }
+
+  function buildKeypad() {
+    const kp = document.getElementById('vault-keypad');
+    kp.innerHTML = '';
+    const keys = ['1','2','3','4','5','6','7','8','9','Clear','0','⌫'];
+    keys.forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'key-btn' + (k.length > 1 ? ' action' : '');
+      btn.textContent = k;
+      btn.onclick = () => handleVaultKey(k);
+      kp.appendChild(btn);
+    });
+  }
+  buildKeypad();
+
+  function handleVaultKey(k) {
+    if (STATE.vaultPhase !== 'code') return;
+    SFX.tap();
+    const nudge = document.getElementById('vault-code-nudge');
+    nudge.classList.remove('show');
+    if (k === 'Clear') STATE.vaultTyped = '';
+    else if (k === '⌫') STATE.vaultTyped = STATE.vaultTyped.slice(0, -1);
+    else if (STATE.vaultTyped.length < 6) STATE.vaultTyped += k;
+
+    renderVaultCodeBoxes();
+    updateAstrolabe(STATE.vaultTyped.length, false);
+
+    if (STATE.vaultTyped.length === 6) {
+      const target = (CONFIG.masterCode || '122899').trim();
+      if (STATE.vaultTyped === target) {
+        SFX.giftReveal();
+        Embers.burst(window.innerWidth / 2, window.innerHeight * 0.34, 70);
+        updateAstrolabe(6, true);
+        setTimeout(() => {
+          STATE.vaultPhase = 'ritual';
+          saveState();
+          renderVault();
+        }, 720);
+      } else {
+        SFX.wrong();
+        nudge.textContent = "That seal doesn't match—check the six digits gathered across your five gifts.";
+        nudge.classList.add('show');
+        setTimeout(() => {
+          STATE.vaultTyped = '';
+          renderVaultCodeBoxes();
+          updateAstrolabe(0, false);
+        }, 750);
+      }
+    }
+  }
+
+  function renderVaultCodeBoxes() {
+    const disp = document.getElementById('vault-code-display');
+    disp.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const ch = STATE.vaultTyped[i] || '';
+      const box = document.createElement('div');
+      box.className = 'vault-digit-box' + (ch ? ' filled' : (i === STATE.vaultTyped.length ? ' active' : ''));
+      box.textContent = ch || '·';
+      disp.appendChild(box);
+    }
+  }
+
+  document.getElementById('btn-autofill-code').onclick = () => {
+    SFX.tap();
+    STATE.vaultTyped = '';
+    const target = (CONFIG.masterCode || '122899').trim();
+    target.split('').forEach((d, idx) => {
+      setTimeout(() => handleVaultKey(d), idx * 120);
+    });
+  };
+
+  function renderVault() {
+    const pCode = document.getElementById('vault-phase-code');
+    const pRit = document.getElementById('vault-phase-ritual');
+    const pQR = document.getElementById('vault-phase-qr');
+    const stageV = document.getElementById('stage-vault');
+
+    document.getElementById('label-thumb-left').textContent = `${CONFIG.herName}'s Thumb`;
+    document.getElementById('label-thumb-right').textContent = `${CONFIG.myName}'s Thumb`;
+
+    pCode.classList.add('hidden');
+    pRit.classList.add('hidden');
+    pQR.classList.add('hidden');
+
+    if (STATE.vaultPhase === 'code') {
+      stageV.classList.remove('hidden');
+      pCode.classList.remove('hidden');
+      document.getElementById('vault-kicker').textContent = 'THE FINAL SEAL';
+      document.getElementById('vault-title').textContent = 'The Six-Ring Locket';
+      document.getElementById('vault-sub').textContent = 'Align the six digits you gathered to unlock the final ritual.';
+      document.getElementById('vault-stage-hint').textContent = 'Enter the 6-digit seal';
+      renderVaultCodeBoxes();
+      updateAstrolabe(STATE.vaultTyped.length, false);
+      const all5 = STATE.solvedGifts.every(Boolean);
+      document.getElementById('vault-autofill-wrap').classList.toggle('hidden', !all5);
+    } else if (STATE.vaultPhase === 'ritual') {
+      stageV.classList.remove('hidden');
+      pRit.classList.remove('hidden');
+      document.getElementById('vault-kicker').textContent = 'SEAL ALIGNED';
+      document.getElementById('vault-title').textContent = 'Two Thumbs, One Moment';
+      document.getElementById('vault-sub').textContent = 'No clues left—just the two of you, right here at the table.';
+      document.getElementById('vault-stage-hint').textContent = 'Hold both thumbs below';
+      updateAstrolabe(6, true);
+    } else {
+      stageV.classList.add('hidden');
+      pQR.classList.remove('hidden');
+      document.getElementById('vault-kicker').textContent = 'UNSEALED';
+      document.getElementById('vault-title').textContent = `For ${CONFIG.herName} & ${CONFIG.myName}`;
+      document.getElementById('vault-sub').textContent = 'One quiet keepsake waiting beyond the lens.';
+      document.getElementById('qr-container').innerHTML = PureQR.renderSVG(CONFIG.qrUrl || 'https://instagram.com/our_little_thingz');
+    }
+  }
+
+  /* Two-Thumb Ritual Logic (True Multi-Touch + 6s Tap-Lock Fallback) */
+  const Ritual = (() => {
+    const padL = document.getElementById('pad-left');
+    const padR = document.getElementById('pad-right');
+    const ringL = document.getElementById('ring-left');
+    const ringR = document.getElementById('ring-right');
+    const statL = document.getElementById('status-left');
+    const statR = document.getElementById('status-right');
+    const bar = document.getElementById('ritual-bar-fill');
+    const CIRC = 238.76;
+
+    const state = {
+      left: { down: false, lockedUntil: 0, ptrId: null },
+      right: { down: false, lockedUntil: 0, ptrId: null },
+      progress: 0,
+      lastBeat: 0,
+      done: false
+    };
+
+    function bindPad(pad, side) {
+      pad.addEventListener('pointerdown', (e) => {
+        if (STATE.vaultPhase !== 'ritual' || state.done) return;
+        e.preventDefault();
+        ensureAudio();
+        state[side].down = true;
+        state[side].ptrId = e.pointerId;
+        pad.setPointerCapture && pad.setPointerCapture(e.pointerId);
+        SFX.tap();
+      });
+
+      const release = (e) => {
+        if (state[side].ptrId !== null && e.pointerId !== state[side].ptrId) return;
+        if (state[side].down && !state.done && STATE.vaultPhase === 'ritual') {
+          // 6-second tap-to-lock fallback
+          state[side].lockedUntil = Date.now() + 6000;
+        }
+        state[side].down = false;
+        state[side].ptrId = null;
+      };
+      pad.addEventListener('pointerup', release);
+      pad.addEventListener('pointercancel', release);
+    }
+
+    bindPad(padL, 'left');
+    bindPad(padR, 'right');
+
+    let lastTs = performance.now();
+    function tick(now) {
+      const dt = Math.min(0.08, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (STATE.vaultPhase === 'ritual' && !state.done) {
+        const t = Date.now();
+        const lActive = state.left.down || t < state.left.lockedUntil;
+        const rActive = state.right.down || t < state.right.lockedUntil;
+
+        padL.classList.toggle('holding', state.left.down);
+        padL.classList.toggle('locked', !state.left.down && t < state.left.lockedUntil);
+        padR.classList.toggle('holding', state.right.down);
+        padR.classList.toggle('locked', !state.right.down && t < state.right.lockedUntil);
+
+        statL.textContent = state.left.down ? 'Connected ♥' : (t < state.left.lockedUntil ? `Locked (${Math.ceil((state.left.lockedUntil - t)/1000)}s)` : 'Press & hold');
+        statR.textContent = state.right.down ? 'Connected ♥' : (t < state.right.lockedUntil ? `Locked (${Math.ceil((state.right.lockedUntil - t)/1000)}s)` : 'Press & hold');
+
+        if (lActive && rActive) {
+          state.progress = Math.min(1, state.progress + dt / 2.35);
+          if (t - state.lastBeat > 520 - state.progress * 200) {
+            state.lastBeat = t;
+            SFX.heartbeat();
+          }
+        } else {
+          state.progress = Math.max(0, state.progress - dt * 0.65);
+        }
+
+        const off = CIRC * (1 - state.progress);
+        ringL.style.strokeDashoffset = (lActive ? off : CIRC).toFixed(2);
+        ringR.style.strokeDashoffset = (rActive ? off : CIRC).toFixed(2);
+        bar.style.width = (state.progress * 100).toFixed(1) + '%';
+
+        if (state.progress >= 1) {
+          state.done = true;
+          SFX.finaleBloom();
+          Embers.burst(window.innerWidth * 0.35, window.innerHeight * 0.45, 55);
+          Embers.burst(window.innerWidth * 0.65, window.innerHeight * 0.45, 55);
+          setTimeout(() => {
+            STATE.vaultPhase = 'qr';
+            saveState();
+            renderHeader();
+            renderVault();
+          }, 420);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    return {
+      reset() {
+        state.progress = 0; state.done = false;
+        state.left.down = false; state.left.lockedUntil = 0;
+        state.right.down = false; state.right.lockedUntil = 0;
+      }
+    };
+  })();
+
+  /* =========================================================
+     12. NAVIGATION
+  ========================================================= */
+  function showScreen(name) {
+    STATE.screen = name;
+    saveState();
+    ['intro', 'gift', 'vault'].forEach(s => {
+      document.getElementById('screen-' + s).classList.toggle('active', s === name);
+    });
+    renderHeader();
+    if (name === 'intro') renderIntro();
+    if (name === 'gift') renderGift();
+    if (name === 'vault') renderVault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToGift(idx) {
+    STATE.giftIndex = Math.max(0, Math.min(4, idx));
+    showScreen('gift');
+  }
+
+  function goToVault() { showScreen('vault'); }
+
+  document.getElementById('btn-start').onclick = () => {
+    SFX.tap();
+    const firstUnsolved = STATE.solvedGifts.findIndex(s => !s);
+    goToGift(firstUnsolved === -1 ? 0 : firstUnsolved);
+  };
+
+  /* Birthday Note Modal */
+  document.getElementById('btn-open-letter').onclick = () => {
+    SFX.tap();
+    document.getElementById('letter-modal-kicker').textContent = `FOR ${CONFIG.herName.toUpperCase()}`;
+    document.getElementById('letter-modal-body').textContent = CONFIG.birthdayNote;
+    document.getElementById('modal-letter').classList.add('open');
+  };
+  document.getElementById('btn-close-letter').onclick = () => {
+    SFX.tap();
+    document.getElementById('modal-letter').classList.remove('open');
+  };
+
+  /* Sound Toggle */
+  document.getElementById('sound-toggle').onclick = () => {
+    soundOn = !soundOn;
+    document.getElementById('sound-toggle').textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) SFX.tap();
+  };
+
+  /* Triple-tap Header (or 5-tap if Café Mode Locked) -> Curator Setup */
+  let brandTaps = 0, brandTapTimer = null;
+  document.getElementById('brand-trigger').onclick = () => {
+    brandTaps++;
+    clearTimeout(brandTapTimer);
+    brandTapTimer = setTimeout(() => { brandTaps = 0; }, 900);
+    const needed = CONFIG.cafeLocked ? 5 : 3;
+    if (brandTaps >= needed) {
+      brandTaps = 0;
+      openSetup();
+    }
+  };
+  document.getElementById('btn-open-setup').onclick = () => { SFX.tap(); openSetup(); };
+
+  /* =========================================================
+     13. CURATOR SETUP + STANDALONE HTML EXPORTER
+  ========================================================= */
+  function openSetup() {
+    document.getElementById('cfg-her-name').value = CONFIG.herName;
+    document.getElementById('cfg-my-name').value = CONFIG.myName;
+    document.getElementById('cfg-master-code').value = CONFIG.masterCode;
+    document.getElementById('cfg-qr-url').value = CONFIG.qrUrl;
+    document.getElementById('cfg-letter-text').value = CONFIG.birthdayNote;
+    document.getElementById('cfg-cafe-lock').checked = !!CONFIG.cafeLocked;
+    renderSetupGifts();
+    renderSetupQuestions();
+    document.getElementById('modal-setup').classList.add('open');
+  }
+
+  document.getElementById('btn-close-setup').onclick = () => {
+    SFX.tap();
+    document.getElementById('modal-setup').classList.remove('open');
+    showScreen(STATE.screen);
+  };
+
+  document.querySelectorAll('.setup-tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.setup-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = btn.dataset.tab;
+      ['basics', 'gifts', 'questions'].forEach(id => {
+        document.getElementById('setup-tab-' + id).classList.toggle('hidden', id !== t);
+      });
+    };
+  });
+
+  document.getElementById('btn-save-basics').onclick = () => {
+    const code = document.getElementById('cfg-master-code').value.replace(/\D/g, '').slice(0, 6);
+    if (code.length !== 6) { showToast('Master code must be 6 digits'); return; }
+    CONFIG.herName = document.getElementById('cfg-her-name').value.trim() || 'Bunny';
+    CONFIG.myName = document.getElementById('cfg-my-name').value.trim() || 'Bittu';
+    CONFIG.masterCode = code;
+    CONFIG.qrUrl = document.getElementById('cfg-qr-url').value.trim() || 'https://instagram.com/our_little_thingz';
+    CONFIG.birthdayNote = document.getElementById('cfg-letter-text').value;
+    CONFIG.cafeLocked = document.getElementById('cfg-cafe-lock').checked;
+    saveConfig();
+    showToast('Basics saved!');
+  };
+
+  document.getElementById('btn-reset-progress').onclick = () => {
+    SafeStore.remove('bk_state_v4');
+    STATE = loadState();
+    Ritual.reset();
+    showToast('Progress reset to Gift 01');
+    document.getElementById('modal-setup').classList.remove('open');
+    showScreen('intro');
+  };
+
+  function compressImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 760;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const s = maxSide / Math.max(w, h);
+          w = Math.round(w * s); h = Math.round(h * s);
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderSetupGifts() {
+    const wrap = document.getElementById('setup-tab-gifts');
+    wrap.innerHTML = '';
+    CONFIG.gifts.forEach((g, idx) => {
+      const card = document.createElement('div');
+      card.className = 'setup-card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong style="font-family:var(--serif); font-size:15px;">0${idx + 1}. ${escapeHTML(g.name)}</strong>
+          <span class="clue-label">${g.photoData ? 'Custom Photo' : 'Illustration'}</span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Upload Custom Photo (Optional)</label>
+          <input type="file" accept="image/*" class="field-input" data-photo-idx="${idx}" />
+          ${g.photoData ? `<button class="btn-ghost" data-clear-photo="${idx}" style="margin-top:6px; padding:6px 10px;">Revert to Illustration</button>` : ''}
+        </div>
+        <div class="field-group">
+          <label class="field-label">Clue 01</label>
+          <input class="field-input" data-g="${idx}" data-c="0" value="${escapeHTML(g.clues[0])}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Clue 02</label>
+          <input class="field-input" data-g="${idx}" data-c="1" value="${escapeHTML(g.clues[1])}" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Clue 03</label>
+          <input class="field-input" data-g="${idx}" data-c="2" value="${escapeHTML(g.clues[2])}" />
+        </div>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label">Accepted Keywords (comma-separated)</label>
+          <input class="field-input" data-kw="${idx}" value="${escapeHTML(g.keywords.join(', '))}" />
+        </div>`;
+      wrap.appendChild(card);
+    });
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn-primary full';
+    saveBtn.textContent = 'Save All Gifts & Clues';
+    saveBtn.onclick = () => {
+      wrap.querySelectorAll('input[data-g]').forEach(inp => {
+        CONFIG.gifts[Number(inp.dataset.g)].clues[Number(inp.dataset.c)] = inp.value.trim();
+      });
+      wrap.querySelectorAll('input[data-kw]').forEach(inp => {
+        CONFIG.gifts[Number(inp.dataset.kw)].keywords = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+      });
+      saveConfig();
+      showToast('Gifts updated!');
+    };
+    wrap.appendChild(saveBtn);
+
+    wrap.querySelectorAll('input[data-photo-idx]').forEach(inp => {
+      inp.onchange = (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const idx = Number(inp.dataset.photoIdx);
+        compressImage(f, (dataUrl) => {
+          CONFIG.gifts[idx].photoData = dataUrl;
+          saveConfig();
+          renderSetupGifts();
+          showToast(`Photo saved for Gift 0${idx + 1}!`);
+        });
+      };
+    });
+    wrap.querySelectorAll('button[data-clear-photo]').forEach(btn => {
+      btn.onclick = () => {
+        CONFIG.gifts[Number(btn.dataset.clearPhoto)].photoData = '';
+        saveConfig();
+        renderSetupGifts();
+        showToast('Reverted to illustration');
+      };
+    });
+  }
+
+  function renderSetupQuestions() {
+    const wrap = document.getElementById('setup-tab-questions');
+    wrap.innerHTML = '';
+    CONFIG.questions.forEach((qObj, qi) => {
+      const card = document.createElement('div');
+      card.className = 'setup-card';
+      const optsHtml = qObj.options.map((op, oi) =>
+        `<div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+          <input type="radio" name="q-ans-${qi}" value="${oi}" ${Number(qObj.answer) === oi ? 'checked' : ''} />
+          <input class="field-input" data-qi="${qi}" data-oi="${oi}" value="${escapeHTML(op)}" />
+        </div>`
+      ).join('');
+      card.innerHTML = `
+        <div class="clue-label" style="margin-bottom:6px;">QUESTION ${qi + 1} (GIFT 0${Math.floor(qi / 2) + 1} · CLUE 0${(qi % 2) + 2})</div>
+        <div class="field-group">
+          <input class="field-input" data-qtext="${qi}" value="${escapeHTML(qObj.q)}" />
+        </div>
+        ${optsHtml}`;
+      wrap.appendChild(card);
+    });
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn-primary full';
+    saveBtn.textContent = 'Save All 10 Questions';
+    saveBtn.onclick = () => {
+      CONFIG.questions.forEach((qObj, qi) => {
+        const qInp = wrap.querySelector(`input[data-qtext="${qi}"]`);
+        if (qInp) qObj.q = qInp.value.trim();
+        for (let oi = 0; oi < 4; oi++) {
+          const oInp = wrap.querySelector(`input[data-qi="${qi}"][data-oi="${oi}"]`);
+          if (oInp) qObj.options[oi] = oInp.value.trim();
+        }
+        const checked = wrap.querySelector(`input[name="q-ans-${qi}"]:checked`);
+        if (checked) qObj.answer = Number(checked.value);
+      });
+      saveConfig();
+      showToast('All 10 questions saved!');
+    };
+    wrap.appendChild(saveBtn);
+  }
+
+  /* Export Self-Contained HTML with Custom Config & Photos Permanently Baked In */
+  document.getElementById('btn-export-html').onclick = () => {
+    // Save latest basics first
+    document.getElementById('btn-save-basics').click();
+    try {
+      const safeJson = JSON.stringify(CONFIG).replace(/<\//g, '<\\/');
+      const docHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const replaced = docHTML.replace(
+        /<!-- BAKED_CONFIG_START -->[\s\S]*?<!-- BAKED_CONFIG_END -->/,
+        `<!-- BAKED_CONFIG_START -->\n<script id="baked-config-data" type="application/json">${safeJson}<\/script>\n<!-- BAKED_CONFIG_END -->`
+      );
+      const blob = new Blob([replaced], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloaded ready-to-share index.html!');
+    } catch (e) {
+      showToast('Export blocked in this preview—use the downloaded file directly.');
+    }
+  };
+
+  /* Boot */
+  showScreen(STATE.screen || 'intro');
+})();
+</script>
+</body>
+</html>
