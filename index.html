@@ -38,8 +38,10 @@
     background: radial-gradient(circle at 50% 0%, #241913 0%, var(--bg-warm) 42%, var(--bg-deep) 100%);
     color: var(--parch-top);
     font-family: var(--sans);
-    overflow-x: hidden;
-    overscroll-behavior-y: none;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   /* Subtle warm vignette & grain */
@@ -287,7 +289,7 @@
     align-items: center;
     justify-content: center;
     perspective: 900px;
-    touch-action: none;
+    touch-action: pan-y;
     cursor: grab;
     user-select: none;
   }
@@ -1121,6 +1123,7 @@
     align-items: center;
     justify-content: center;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .modal-backdrop.open { display: flex; animation: fadeIn 0.25s ease; }
 
@@ -1367,6 +1370,26 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   .hidden { display: none !important; }
+
+  @media (max-width: 420px) {
+    .brand-title {
+      font-size: 10.5px;
+      letter-spacing: 1.5px;
+      padding: 6px 2px;
+    }
+    .code-slots { gap: 3px; }
+    .code-slot {
+      width: 20px;
+      height: 25px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -2236,27 +2259,54 @@
 
     let rx = initRx, ry = initRy;
     let vRx = 0, vRy = 0;
-    let dragging = false, lastX = 0, lastY = 0;
+    let dragging = false, pointerId = null, pointerType = 'mouse';
+    let axisLock = null; // null | 'x' | 'y'
+    let startX = 0, startY = 0, lastX = 0, lastY = 0;
     let t = Math.random() * 10;
 
     stage.addEventListener('pointerdown', (e) => {
       dragging = true;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      pointerId = e.pointerId;
+      pointerType = e.pointerType || 'mouse';
+      axisLock = pointerType === 'mouse' ? 'x' : null;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      if (pointerType === 'mouse') {
+        stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      }
     });
     stage.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!dragging || e.pointerId !== pointerId) return;
+      if (axisLock === null) {
+        const totalDx = Math.abs(e.clientX - startX);
+        const totalDy = Math.abs(e.clientY - startY);
+        if (totalDx < 6 && totalDy < 6) return;
+        if (totalDy >= totalDx) {
+          // Vertical swipe: release so the page scrolls smoothly.
+          dragging = false;
+          axisLock = 'y';
+          return;
+        }
+        axisLock = 'x';
+        stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      }
+      if (axisLock !== 'x') return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
       lastY = e.clientY;
       ry += dx * 0.65;
-      rx = Math.max(-55, Math.min(55, rx - dy * 0.5));
+      if (pointerType === 'mouse') {
+        rx = Math.max(-55, Math.min(55, rx - dy * 0.5));
+        vRx = -dy * 0.14;
+      }
       vRy = dx * 0.22;
-      vRx = -dy * 0.14;
     });
-    const endDrag = () => { dragging = false; };
+    const endDrag = () => {
+      dragging = false;
+      pointerId = null;
+      axisLock = null;
+    };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
 
